@@ -1,286 +1,989 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#edf2f4">
-<title>ATMOS — Атмосферная метеосистема</title>
-<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://api.open-meteo.com"><link rel="preconnect" href="https://api.rainviewer.com"><link rel="preconnect" href="https://gibs.earthdata.nasa.gov">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d16">
+<title>ATMOS — Погодная система</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{color-scheme:light;--bg:#edf2f4;--panel:#f8fafb;--panel2:#fff;--ink:#172a34;--muted:#71838c;--line:#d7e1e5;--accent:#087f8c;--accent2:#42aeb1;--soft:#e2f0f1;--good:#218c70;--warn:#c27a34;--bad:#c64e4e;--shadow:0 12px 35px #203a4715;--mono:"SFMono-Regular",Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.app{height:100dvh;display:grid;grid-template-rows:58px minmax(0,1fr) 78px}.topbar{display:flex;align-items:center;gap:19px;padding:0 17px;background:#f8fafbf2;border-bottom:1px solid var(--line);z-index:1100}.brand{display:flex;align-items:center;gap:10px;min-width:192px}.brandmark{width:29px;height:29px;border:1.5px solid var(--accent);border-radius:50%;position:relative;display:grid;place-items:center}.brandmark:before,.brandmark:after{content:"";position:absolute;inset:5px;border:1px solid var(--accent);border-radius:50%;transform:scaleX(1.7) rotate(34deg)}.brandmark:after{transform:scaleX(1.7) rotate(-34deg)}.brandname{font-weight:850;font-size:15px;letter-spacing:.2em}.brandtag{font:8px var(--mono);letter-spacing:.14em;color:var(--muted);margin-top:3px}.nav{display:flex;gap:3px}.nav button,.smallbtn,.toolbtn,.chip{border:1px solid transparent;background:transparent;border-radius:4px;padding:8px 10px;color:#53656e;font-size:10px;font-weight:750;letter-spacing:.07em}.nav button.active,.smallbtn.active,.toolbtn.active,.chip.active{background:var(--soft);border-color:#b9d8db;color:#056d78}.topright{margin-left:auto;display:flex;align-items:center;gap:8px}.sysstatus{font:9px var(--mono);letter-spacing:.06em;color:#527a7d;display:flex;align-items:center;gap:7px}.sysdot{width:7px;height:7px;border-radius:50%;background:#20a37a;box-shadow:0 0 0 3px #20a37a20}.iconbtn{width:33px;height:32px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font-size:15px}
-.workspace{display:grid;grid-template-columns:292px minmax(0,1fr) 306px;min-height:0;position:relative}.sidebar{background:var(--panel);overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#b9c9ce transparent}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.section{padding:13px 14px;border-bottom:1px solid var(--line)}.eyebrow{font:9px var(--mono);letter-spacing:.15em;color:var(--muted);text-transform:uppercase}.section h2{font-size:12px;letter-spacing:.015em;margin:6px 0 11px;font-weight:780}.sectionhead{display:flex;align-items:center;justify-content:space-between}.sectionhead h2{margin-bottom:10px}.searchrow{display:flex;gap:5px}.searchrow input{width:100%;min-width:0;border:1px solid var(--line);border-radius:4px;background:var(--panel2);padding:9px 10px;font-size:11px;color:var(--ink)}.primary{border:0;border-radius:4px;background:var(--accent);color:white;padding:0 11px;font-size:10px;font-weight:750}.quick{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.chip{background:var(--panel2);border-color:var(--line);padding:6px 8px;font-size:9px}.layergrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.layer{border:1px solid var(--line);background:var(--panel2);border-radius:4px;padding:8px 7px;text-align:left;min-height:49px;transition:.15s}.layer:hover{border-color:#9bbdc1}.layer.active{border-color:#78b8bc;background:var(--soft);box-shadow:inset 2px 0 var(--accent)}.layer b{display:block;font-size:10px;font-weight:730}.layer small{display:block;font:8px var(--mono);color:var(--muted);margin-top:4px}.hint{font-size:9px;line-height:1.5;color:var(--muted);background:#eff4f5;border-left:2px solid #8eafb5;padding:8px;margin-top:9px}.toggleline{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#42545e;margin:9px 0}.switch{width:33px;height:18px;border:0;border-radius:20px;background:#cbd5d9;position:relative;padding:0;flex:none}.switch:after{content:"";position:absolute;width:12px;height:12px;top:3px;left:3px;border-radius:50%;background:white;transition:.18s}.switch.on{background:var(--accent)}.switch.on:after{left:18px}.rangehead{display:flex;justify-content:space-between;font:9px var(--mono);color:var(--muted);margin:10px 0 4px}.range{width:100%;accent-color:var(--accent)}.favlist{display:flex;gap:5px;flex-wrap:wrap}.fav{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 7px;font-size:9px}.fav .remove{border:0;background:none;color:var(--bad);padding:0 0 0 5px}
-.mapwrap{position:relative;min-width:0;min-height:0;background:#dce7e9}#map{position:absolute;inset:0;z-index:1}.mapcanvas{position:absolute;inset:0;width:100%;height:100%;z-index:430;pointer-events:none}.maptop{position:absolute;z-index:700;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.maptop>*{pointer-events:auto}.maptools{display:flex;gap:4px;flex-wrap:wrap;align-content:flex-start}.toolbtn{background:#f8fafbf2;border-color:#cdd9de;box-shadow:0 3px 12px #243e4b12;padding:8px 9px;font-size:9px}.readout{background:#f8fafbf2;border:1px solid #cdd9de;border-radius:4px;padding:8px 10px;min-width:146px;box-shadow:var(--shadow);font:9px var(--mono);color:#52646d}.readout strong{display:block;color:#172a34;font:750 11px var(--sans);margin-bottom:4px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mapbottom{position:absolute;z-index:700;left:12px;right:12px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}.mapbottom>*{pointer-events:auto}.legend{background:#f8fafbf2;border:1px solid #cdd9de;border-radius:4px;padding:7px 9px;box-shadow:var(--shadow);font-size:8px;color:#52646d;min-width:180px}.legendbar{height:7px;margin:6px 0 4px;border-radius:2px;background:linear-gradient(90deg,#3855b5,#36a9cf,#5fbd8b,#e4d14d,#ee893f,#ca3f55)}.legendlabels{display:flex;justify-content:space-between;font:8px var(--mono)}.stamp{background:#f8fafbf2;border:1px solid #cdd9de;border-radius:4px;padding:7px 9px;font:8px var(--mono);color:#52646d}.map-mobile{display:none}.leaflet-control-attribution{font-size:8px!important}.leaflet-popup-content-wrapper{border-radius:4px}.leaflet-popup-content{font-size:11px}
-.metricgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.metric{border:1px solid var(--line);background:var(--panel2);padding:9px;border-radius:3px;min-width:0}.metric label{font:8px var(--mono);color:var(--muted);display:block;letter-spacing:.05em}.metric strong{display:block;font-size:21px;font-weight:650;letter-spacing:-.04em;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric small{font-size:9px;color:var(--muted)}.datarow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e8edef;padding:7px 0;font-size:10px}.datarow span{color:var(--muted)}.datarow b{font:10px var(--mono);font-weight:600;text-align:right}.statusnote{font-size:9px;line-height:1.5;color:#687a83;background:#eff4f5;border-left:2px solid #91afb4;padding:8px;margin-top:9px}.chart{width:100%;height:105px;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:3px}.profile{width:100%;height:158px;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:3px}.tabs{display:flex;gap:4px}.tabs button{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:6px 3px;font-size:9px}.tabs button.active{background:var(--soft);border-color:#9fc9cc;color:#066d77}.bottom{display:grid;grid-template-columns:190px minmax(0,1fr) 220px;align-items:center;gap:14px;padding:0 16px;background:#f8fafb;border-top:1px solid var(--line);z-index:900}.timehead strong{font:11px var(--mono);display:block}.timehead small{font:8px var(--mono);color:var(--muted)}.timecontrols{display:flex;align-items:center;gap:8px}.play{width:29px;height:29px;background:var(--accent);border:0;color:white;border-radius:3px}.timeinput{width:100%;accent-color:var(--accent)}.ticks{display:flex;justify-content:space-between;font:8px var(--mono);color:var(--muted);padding-top:2px}.speed{display:flex;justify-content:flex-end;align-items:center;gap:7px;font:8px var(--mono);color:var(--muted)}select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:5px;font-size:9px}.toast{position:absolute;z-index:2000;bottom:91px;left:50%;transform:translateX(-50%);background:#172a34;color:#fff;padding:9px 13px;border-radius:4px;font-size:10px;box-shadow:var(--shadow);max-width:90%;text-align:center}.hidden{display:none!important}.modalback{position:fixed;inset:0;background:#10212c88;z-index:2500;display:grid;place-items:center;padding:15px}.modal{width:min(720px,100%);max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 80px #0004;border-radius:6px}.modalhead{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}.modalbody{padding:15px 16px}.modalclose{border:1px solid var(--line);background:var(--panel2);border-radius:3px;width:29px;height:29px}.modalgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.productselect{display:flex;flex-wrap:wrap;gap:5px}.productselect button{border:1px solid var(--line);background:var(--panel2);padding:7px 9px;border-radius:3px;font-size:9px}.productselect button.active{background:var(--soft);border-color:#91c1c4}.data-table{width:100%;border-collapse:collapse;font-size:10px}.data-table td,.data-table th{border-bottom:1px solid var(--line);padding:7px;text-align:left}.data-table th{font:8px var(--mono);color:var(--muted)}.mobilepanel{display:none}
-.dark{color-scheme:dark;--bg:#101b22;--panel:#17252d;--panel2:#1d3039;--ink:#e6eef1;--muted:#8da0a8;--line:#2d424c;--accent:#4cc1c4;--accent2:#73d0d0;--soft:#23434a;--shadow:0 12px 35px #0005}.dark .topbar,.dark .bottom{background:#17252df2}.dark .sidebar{background:var(--panel)}.dark .hint,.dark .statusnote{background:#1d3039;color:#b5c5ca}.dark .datarow{border-color:#2b4049}.dark .toolbtn,.dark .readout,.dark .legend,.dark .stamp{background:#172831ed;color:#c2d0d5;border-color:#40545e}.dark .readout strong{color:#fff}.dark .layer.active{background:#23434a}.dark .nav button{color:#b4c3c9}
-@media(max-width:1100px){.workspace{grid-template-columns:260px minmax(0,1fr)}.right{display:none}.bottom{grid-template-columns:150px minmax(0,1fr) 150px}.brand{min-width:155px}.nav button{padding:8px 7px}}
-@media(max-width:700px){.app{grid-template-rows:51px minmax(0,1fr) 67px}.topbar{padding:0 10px;gap:8px}.brand{min-width:0}.brandname{font-size:13px}.brandtag{display:none}.nav{display:none}.sysstatus{display:none}.workspace{display:block}.sidebar.left{position:absolute;top:0;bottom:0;left:0;width:min(87vw,330px);z-index:1300;transform:translateX(-105%);transition:transform .22s;box-shadow:12px 0 35px #102b3828}.sidebar.left.open{transform:translateX(0)}.right{display:none}.mapwrap{position:absolute;inset:0}.maptop{top:8px;left:7px;right:7px}.maptools{max-width:66%;gap:3px}.toolbtn{font-size:8px;padding:7px 7px}.readout{min-width:108px;padding:7px;font-size:8px}.readout strong{font-size:10px}.mapbottom{left:7px;right:7px;bottom:8px}.legend{min-width:145px;padding:6px 7px}.legendbar{width:128px}.stamp{font-size:7px;padding:6px}.map-mobile{display:flex;position:absolute;z-index:800;left:7px;bottom:81px;gap:5px}.map-mobile button{border:1px solid #cdd9de;background:#f8fafbf2;border-radius:3px;padding:8px 9px;font-size:9px;box-shadow:var(--shadow)}.bottom{grid-template-columns:90px minmax(0,1fr);padding:0 9px;gap:7px}.timehead strong{font-size:9px}.timehead small{font-size:7px}.ticks{font-size:7px}.speed{display:none}.toast{bottom:79px}.leaflet-control-zoom{display:none}.modalgrid{grid-template-columns:1fr}.profile{height:145px}}
 
-/* Иконки: единый размер, сетка и выравнивание */
-.layer{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-content:center;align-items:center;padding:8px 9px;min-height:56px;border-radius:7px}
-.layer-icon{grid-row:1/3;grid-column:1;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--soft);color:var(--accent)}
-.layer-icon svg,.ui-icon{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.layer b{grid-column:2;align-self:end;font-size:10px;line-height:1.2}.layer small{grid-column:2;align-self:start;margin-top:3px;line-height:1.1}
-.nav button,.toolbtn,.chip,.iconbtn,.primary,.play,.tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.1;white-space:nowrap}
-.nav button{min-height:34px}.toolbtn{min-height:32px}.iconbtn{display:grid;place-items:center;line-height:1}
-.effect-select{width:100%;margin:2px 0 8px;padding:9px 10px;border-radius:6px;font-size:11px}
-.rangehead{align-items:center;gap:8px}.rangehead b{font:700 9px var(--mono);color:var(--accent);white-space:nowrap}
-.layer,.metric,.toolbtn,.iconbtn,.chip,.searchrow input,.primary,.effect-select{transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
-.layer:hover,.metric:hover{transform:translateY(-1px);box-shadow:0 5px 16px #203a4710}
-.toolbtn:hover,.chip:hover,.iconbtn:hover{border-color:var(--accent);transform:translateY(-1px)}
-.dark .layer-icon{background:#29464e}.dark .effect-select{background:var(--panel2);color:var(--ink)}
-@media(max-width:700px){.layer{min-height:54px}.layer-icon{width:26px;height:26px}.effect-select{font-size:12px}}
+<style>
+:root{
+ --bg:#100d16;--panel:rgba(22,18,27,.76);--panel2:rgba(30,25,36,.72);
+ --hover:#30263a;--line:rgba(255,255,255,.075);--text:#e9e3ed;
+ --muted:#92899a;--dim:#625b6b;--accent:#c99bdd;--accent2:#a978c5;
+ --accent-soft:rgba(201,155,221,.15);--green:#77d6ae;--red:#e58d9b;
+ --blue:#8eb8e9;--glass-border:rgba(255,255,255,.13)
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:13px;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#background{position:fixed;inset:0;z-index:-3;background:radial-gradient(ellipse at 75% 15%,#4a2860 0%,transparent 35%),radial-gradient(ellipse at 15% 80%,#282044 0%,transparent 40%),linear-gradient(130deg,#17111e,#0c0b12 70%);transition:filter .3s,opacity .3s}
+#ambient,#weatherCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ambient{z-index:-2}#weatherCanvas{z-index:5}
+#app{width:min(1500px,calc(100% - 44px));height:min(900px,calc(100vh - 44px));min-height:650px;margin:22px auto;background:rgba(23,19,29,.68);border:1px solid var(--glass-border);border-radius:20px;box-shadow:0 25px 100px #0009,0 0 90px #9b64b31a,inset 0 1px 0 rgba(255,255,255,.13);backdrop-filter:blur(42px) saturate(175%);-webkit-backdrop-filter:blur(42px) saturate(175%);display:grid;grid-template-columns:235px minmax(0,1fr);overflow:hidden}
+.sidebar{background:rgba(13,11,17,.48);border-right:1px solid var(--line);backdrop-filter:blur(35px) saturate(160%);display:flex;flex-direction:column;min-width:0}
+.brand{height:74px;padding:0 23px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:17px;font-weight:800;letter-spacing:-.4px}
+.brand-icon{width:29px;height:29px;border:1.5px solid var(--accent);border-radius:9px;display:grid;place-items:center;color:var(--accent);background:#c99bdd12;box-shadow:0 0 20px #c99bdd30}
+.brand-icon svg{width:19px;height:19px}
+.side-content{padding:20px 12px;overflow-y:auto;flex:1}
+.side-label{font-size:10px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:1.1px;padding:0 10px;margin:9px 0 10px}
+.nav-item{height:39px;border-radius:9px;padding:0 11px;display:flex;align-items:center;gap:12px;color:#b8aebf;font-size:12px;font-weight:600;cursor:pointer;transition:background .18s,color .18s,border .18s;margin:3px 0;user-select:none}
+.nav-item:hover{background:#ffffff09;color:white}
+.nav-item.active{background:linear-gradient(110deg,rgba(218,180,238,.18),rgba(174,130,205,.055));color:#e6c9f1;border:1px solid rgba(220,185,239,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 2px 0 var(--accent)}
+.nav-icon{width:20px;height:20px;display:grid;place-items:center;flex-shrink:0;color:#b8a9c1}
+.nav-icon svg,.small-icon svg,.icon-svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active .nav-icon{color:var(--accent)}
+.count{margin-left:auto;background:#b98bcf;color:#211629;border-radius:20px;padding:3px 7px;font-size:9px;font-weight:800}
+.side-bottom{padding:15px 17px;border-top:1px solid var(--line)}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#775b91,#d3a2d9);display:grid;place-items:center;color:white;font-size:15px;box-shadow:0 0 20px #c99bdd25}
+.profile strong{font-size:11px;display:block}.profile small{color:var(--muted);font-size:10px}
+.workspace{min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:74px;min-height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 25px;gap:20px;background:rgba(255,255,255,.018)}
+.page-title{font-size:14px;font-weight:800;min-width:130px;display:flex;align-items:center;gap:10px}
+.page-title .small-icon{color:var(--accent);display:grid;place-items:center}
+.search{height:35px;max-width:330px;flex:1;margin:auto;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);border-radius:8px;padding:0 11px;backdrop-filter:blur(18px)}
+.search input{background:none;border:0;outline:0;min-width:0;width:100%;font-size:11px}
+.search input::placeholder{color:#777080}
+.search button{background:none;border:0;color:var(--muted);display:grid;place-items:center}
+.search button svg{width:16px;height:16px}
+.top-actions{display:flex;align-items:center;gap:17px;color:#a69cad}
+.top-action{background:none;border:0;color:inherit;padding:5px;display:grid;place-items:center}
+.top-action svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top-action:hover{color:white}.ping{font-size:10px;color:var(--muted);white-space:nowrap}
+.content{overflow-y:auto;overflow-x:hidden;padding:22px 24px 35px;scrollbar-color:#493a50 transparent;scrollbar-width:thin}
+.page{display:none;animation:pageIn .35s ease both}.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.column{min-width:0}.group{margin-bottom:23px}
+.group-heading{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;margin:0 0 5px;color:#e5dce9}
+.group-heading span{font-size:10px;color:var(--muted);font-weight:500}
+.group-description{font-size:10px;color:#857b8c;line-height:1.45;margin:0 0 13px}
+.setting{padding:7px 0 9px;border-bottom:1px solid rgba(255,255,255,.045)}
+.setting:last-child{border-bottom:0}
+.setting-head{display:flex;align-items:center;gap:8px;min-height:23px}
+.setting-name{font-size:11px;font-weight:600;flex:1;min-width:0}
+.info{width:14px;height:14px;border:1px solid #625a69;border-radius:50%;color:#948a9b;display:inline-grid;place-items:center;font-size:9px;flex-shrink:0}
+.setting-desc{font-size:10px;color:#817889;line-height:1.4;margin:2px 0 7px 22px}
+.value{font-size:10px;color:#c7b9d0;min-width:28px;text-align:right}
+.toggle{width:35px;height:19px;border:0;border-radius:20px;background:#504a55;padding:2px;position:relative;flex-shrink:0;transition:.2s}
+.toggle:after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#c9c1cd;transition:.2s}
+.toggle.on{background:linear-gradient(135deg,#d9b2e9,#a879c2);box-shadow:0 0 13px #c99bdd3b}
+.toggle.on:after{left:18px;background:#fff}
+.range-row{display:flex;align-items:center;gap:10px;margin:7px 0 0 22px}
+input[type=range]{appearance:none;height:4px;border-radius:8px;background:#514957;outline:none;flex:1;min-width:30px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#d7b3e4;border:1px solid #f1d9fa;box-shadow:0 0 8px #c99bdd55}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#d7b3e4;border:1px solid #f1d9fa}
+.select{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:6px 9px;font-size:10px;max-width:155px;outline:none}
+.select:focus{border-color:var(--accent)}select option{background:#211b28}
+.color-row{display:flex;align-items:center;gap:9px;margin:9px 0 0 22px;flex-wrap:wrap}
+.swatch{width:17px;height:17px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:0 0 0 1px #ffffff22}
+.swatch.active{outline:2px solid #d5b2e2;outline-offset:3px}
+.hero-weather{background:radial-gradient(ellipse at 85% 0%,rgba(221,184,246,.19),transparent 45%),linear-gradient(115deg,rgba(105,72,125,.42),rgba(39,30,49,.55));border:1px solid rgba(226,193,245,.19);border-radius:12px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:19px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff2b,0 12px 35px #0002;backdrop-filter:blur(28px) saturate(165%)}
+.hero-weather:after{content:"";position:absolute;width:230px;height:230px;right:4%;top:-150px;background:#d3a5e8;filter:blur(75px);opacity:.12;border-radius:50%;pointer-events:none}
+.weather-left{position:relative;z-index:2}.city{font-size:15px;font-weight:800}.weather-date{font-size:10px;color:#a99cad;margin-top:5px}
+.big-temp{font-size:52px;font-weight:700;letter-spacing:-3px;margin-top:12px;line-height:1}
+.weather-condition{font-size:11px;color:#c6b8cf;margin-top:5px}
+.weather-right{display:flex;align-items:center;gap:25px;position:relative;z-index:2}
+.weather-sun{font-size:48px;filter:drop-shadow(0 0 22px #edbd6d88);animation:float 5s ease-in-out infinite}
+.weather-sun svg{width:53px;height:53px;stroke:currentColor;fill:none;stroke-width:1.5}
+@keyframes float{50%{transform:translateY(-7px)}}
+.hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.hero-stat{border-left:1px solid #ffffff20;padding-left:12px}
+.hero-stat span{display:block;font-size:9px;color:#a99cad;margin-bottom:5px}.hero-stat b{font-size:12px}
+.forecast-strip{display:grid;grid-template-columns:repeat(8,minmax(55px,1fr));gap:6px;margin:10px 0 22px;overflow-x:auto}
+.forecast-hour{text-align:center;background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid var(--line);border-radius:8px;padding:9px 3px;box-shadow:inset 0 1px 0 #ffffff18;backdrop-filter:blur(22px)}
+.forecast-hour.current{background:linear-gradient(145deg,#c99bdd3d,#c99bdd12);border-color:#c99bdd66}
+.forecast-hour small{font-size:9px;color:#938899}.forecast-hour .icon{font-size:18px;margin:8px 0}
+.forecast-hour b{font-size:11px}.forecast-hour em{display:block;font-style:normal;font-size:9px;color:#8f8495;margin-top:6px}
+.section-label{font-size:11px;font-weight:800;margin:18px 0 9px}
+.chart-box{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 65%);border:1px solid rgba(255,255,255,.085);border-radius:10px;padding:13px 15px;margin-bottom:13px;box-shadow:inset 0 1px 0 #ffffff1c,0 7px 20px #0002;backdrop-filter:blur(22px) saturate(145%);transition:.22s}
+.chart-box:hover{border-color:#d7b2eb33}
+.chart-header{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700}
+.chart-header span{color:var(--muted);font-size:9px;font-weight:400}
+.chart{width:100%;height:145px;display:block;margin-top:8px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{padding:12px;background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid var(--line);border-radius:9px;backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 #ffffff18}
+.metric small{font-size:9px;color:#958a9c}.metric strong{display:block;font-size:19px;margin-top:7px}
+.metric em{display:block;font-size:9px;color:#84798b;margin-top:4px;font-style:normal}
+#map{height:430px;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:#17121e}
+.map-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.map-tools button,.action-btn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.055);padding:8px 11px;border-radius:7px;font-size:10px}
+.map-tools button.active,.action-btn.primary{background:#c99bdd30;border-color:#c99bdd66;color:#e7c9f3}
+.forecast-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.day-card{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#ffffff09;border:1px solid var(--line);border-radius:9px;box-shadow:inset 0 1px 0 #ffffff15;backdrop-filter:blur(18px)}
+.day-card span{font-size:10px;color:#bcb0c4}.day-card strong{font-size:12px}.day-card em{font-size:17px;font-style:normal}
+.empty{font-size:10px;color:var(--muted);padding:10px 0}
+.footer{font-size:9px;color:#625b6a;text-align:center;margin:25px 0 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;background:rgba(48,36,58,.92);border:1px solid #c99bdd66;padding:10px 17px;border-radius:8px;font-size:11px;transition:.2s;z-index:1000;pointer-events:none;backdrop-filter:blur(25px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.visual-preview{height:180px;border-radius:12px;background:linear-gradient(145deg,#252038,#11131d);position:relative;overflow:hidden;border:1px solid var(--line);margin:12px 0}
+.visual-preview:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#b4a1dd25,transparent 70%);pointer-events:none}
+.preview-scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#22253a,#34344b 55%,#20202d)}
+.preview-scene:before{content:"";position:absolute;left:-10%;right:-10%;bottom:-45%;height:80%;border-radius:50%;background:linear-gradient(180deg,#343447,#1b1b29);box-shadow:0 -20px 60px #9ba4c21c}
+.preview-title{position:absolute;left:14px;bottom:12px;z-index:3;font-size:10px;color:#e9e3ed;text-shadow:0 2px 8px #000}
+.effect-label{font-size:10px;color:var(--muted);margin-top:5px}
+.model-panel{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:14px;margin:12px 0 20px;backdrop-filter:blur(24px)}
+.model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.model-card{min-width:0;padding:11px;border-radius:9px;background:#ffffff08;border:1px solid var(--line)}
+.model-card strong{display:block;font-size:11px;margin-bottom:8px}
+.model-card .model-value{font-size:19px;font-weight:700;letter-spacing:-.5px}
+.model-card small{display:block;color:var(--muted);font-size:9px;margin-top:5px;line-height:1.4}
+.model-status{font-size:9px;color:var(--muted);margin-top:8px}
+.model-status.ok{color:var(--green)}.model-status.bad{color:var(--red)}
+.consensus-bar{height:7px;border-radius:10px;background:#ffffff13;overflow:hidden;margin:12px 0 6px}
+.consensus-bar span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8eb8e9,#c99bdd);width:0;transition:width .3s}
+.model-table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}
+.model-table th,.model-table td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}
+.model-table th{color:var(--muted);font-weight:600}.model-table td:last-child{text-align:right}
+.model-note{font-size:9px;color:var(--muted);line-height:1.5;margin-top:10px}
+.hour-select-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.hour-select-row label{font-size:10px;color:var(--muted)}
+.data-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:9px;color:var(--muted)}
+body.light{--bg:#e9e5ee;--text:#30283a;--muted:#777080;--dim:#958c9b;--line:rgba(45,34,55,.1)}
+body.light #app{background:rgba(248,245,251,.76);border-color:#ffffffb5;box-shadow:0 20px 70px #44334a22}
+body.light .sidebar{background:rgba(239,234,244,.65)}body.light .topbar{background:#ffffff35}
+body.light .nav-item{color:#62596c}body.light .nav-item.active{color:#65447b}
+body.light .setting-name,body.light .group-heading{color:#3e3448}
+body.light .group-description,body.light .setting-desc{color:#766d7e}
+body.light .search,body.light .chart-box,body.light .metric,body.light .forecast-hour,body.light .day-card,body.light .model-panel,body.light .model-card{background:#ffffff85;border-color:#46325019}
+body.light .hero-weather{background:linear-gradient(120deg,#e4d3eeed,#c9b9d8dd);color:#35273e}
+body.light .weather-date,body.light .weather-condition{color:#6b5c76}
+body.light .select{color:#3d3346;background:#fff9}body.light .value{color:#70577e}
+body.light .top-action{color:#665b70}body.light .footer{color:#82798a}
+body.compact-ui .content{padding:14px}body.compact-ui .group{margin-bottom:15px}
+body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.glow-off #background{filter:saturate(.6);opacity:.7}
+body.weather-fx-off #weatherCanvas{display:none}body.weather-fx-off .weather-sun{animation:none;filter:none}
+body.no-particles #ambient{display:none}
+.leaflet-container{font-family:Inter,Arial,sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#211b28;color:#eee}
+@media(max-width:1050px){#app{grid-template-columns:190px minmax(0,1fr);width:calc(100% - 20px);height:calc(100vh - 20px);margin:10px auto}.columns{gap:14px}.content{padding:17px}.topbar{padding:0 17px}}
+@media(max-width:760px){
+ #app{width:100%;height:100dvh;min-height:0;margin:0;border-radius:0;grid-template-columns:65px minmax(0,1fr)}
+ .brand{height:65px;padding:0;justify-content:center}.brand span:last-child{display:none}
+ .side-content{padding:15px 7px}.side-label{display:none}
+ .nav-item{justify-content:center;padding:0;gap:0;font-size:0;height:43px}
+ .nav-icon{width:22px;height:22px}.nav-item .count{display:none}
+ .side-bottom{padding:12px 0;display:flex;justify-content:center}
+ .profile{justify-content:center}.profile>div:not(.avatar){display:none}
+ .topbar{height:61px;min-height:61px;padding:0 12px;gap:8px}
+ .page-title{min-width:auto;font-size:12px}.search{max-width:none;margin:0}
+ .top-actions{gap:5px}.ping{display:none}
+ .content{padding:13px 12px}.columns{grid-template-columns:1fr;gap:0}.column{display:contents}
+ .hero-weather{padding:14px}.big-temp{font-size:43px}
+ .weather-right{gap:8px}.weather-sun{font-size:38px}
+ .hero-stats{grid-template-columns:repeat(2,1fr);row-gap:12px}
+ .forecast-strip{grid-template-columns:repeat(8,66px)}
+ .metric-grid{grid-template-columns:repeat(2,1fr)}
+ .forecast-list{grid-template-columns:1fr}#map{height:340px}
+ .model-grid{grid-template-columns:1fr}
+ .model-table{font-size:9px}.model-table th,.model-table td{padding:8px 4px}
+}
+@media(max-width:390px){.topbar{gap:5px}.page-title{font-size:11px}.search{height:32px;padding:0 7px}.search input{font-size:10px}.top-actions{gap:2px}.weather-right{gap:6px}.hero-stats{gap:8px}.hero-stat{padding-left:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="app" id="app">
+<div id="background"></div>
+<canvas id="ambient"></canvas>
+<canvas id="weatherCanvas"></canvas>
+
+<div id="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon" id="brandIcon"></div><span>ATMOS</span></div>
+ <div class="side-content">
+  <div class="side-label">Погода</div>
+  <div class="nav-item active" data-page="overview"><span class="nav-icon" data-icon="grid"></span>Обзор</div>
+  <div class="nav-item" data-page="weather"><span class="nav-icon" data-icon="sun"></span>Погода</div>
+  <div class="nav-item" data-page="forecast"><span class="nav-icon" data-icon="calendar"></span>Прогноз</div>
+  <div class="nav-item" data-page="radar"><span class="nav-icon" data-icon="radar"></span>Карта</div>
+  <div class="nav-item" data-page="satellite"><span class="nav-icon" data-icon="satellite"></span>Спутник</div>
+  <div class="nav-item" data-page="atmosphere"><span class="nav-icon" data-icon="wind"></span>Атмосфера</div>
+  <div class="nav-item" data-page="visuals"><span class="nav-icon" data-icon="sparkles"></span>Визуализация</div>
+  <div class="nav-item" data-page="charts"><span class="nav-icon" data-icon="chart"></span>Графики</div>
+  <div class="side-label" style="margin-top:27px">Система</div>
+  <div class="nav-item" data-page="settings"><span class="nav-icon" data-icon="settings"></span>Настройки</div>
+  <div class="nav-item" data-page="favorites"><span class="nav-icon" data-icon="star"></span>Избранное</div>
+ </div>
+ <div class="side-bottom"><div class="profile"><div class="avatar">A</div><div><strong>ПОЛЬЗОВАТЕЛЬ</strong><small>Метеостанция ATMOS</small></div></div></div>
+</aside>
+
+<div class="workspace">
 <header class="topbar">
- <div class="brand"><div class="brandmark"></div><div><div class="brandname">ATMOS</div><div class="brandtag">АТМОСФЕРНАЯ МЕТЕОСИСТЕМА</div></div></div>
- <nav class="nav"><button class="active" data-mode="map">КАРТА</button><button data-mode="satellite">СПУТНИК</button><button data-mode="radar">РАДАР</button><button data-mode="storm">ШТОРМ-ЛАБ</button></nav>
- <div class="topright"><div class="sysstatus"><i class="sysdot"></i><span id="systemStatus">ЗАПУСК СИСТЕМЫ</span></div><button class="iconbtn" id="themeBtn" title="Тема">◐</button><button class="iconbtn" id="settingsBtn" title="Настройки">⚙</button><button class="iconbtn" id="fullBtn" title="Полный экран">⛶</button></div>
+ <div class="page-title"><span class="small-icon" id="pageIcon"></span><span id="pageTitle">Обзор</span></div>
+ <div class="search"><span id="searchIcon"></span><input id="search" placeholder="Поиск города или места..." autocomplete="off"><button id="searchBtn" title="Найти"><span id="enterIcon"></span></button></div>
+ <div class="top-actions">
+  <span class="ping">API <b id="apiStatus">● Онлайн</b></span>
+  <button class="top-action" id="refresh" title="Обновить"><span data-icon="refresh"></span></button>
+  <button class="top-action" id="theme" title="Сменить тему"><span data-icon="moon"></span></button>
+  <button class="top-action" id="fullscreen" title="Полный экран"><span data-icon="expand"></span></button>
+ </div>
 </header>
-<main class="workspace">
-<aside class="sidebar left" id="leftPanel">
- <section class="section"><div class="eyebrow">01 / МЕСТОПОЛОЖЕНИЕ</div><h2>Поиск местоположения</h2><div class="searchrow"><input id="searchInput" placeholder="Город, регион или lat, lon"><button class="primary" id="searchBtn">НАЙТИ</button></div><div class="quick"><button class="chip" data-place="Ufa">Уфа</button><button class="chip" data-place="Frankfurt">Франкфурт</button><button class="chip" data-place="Moscow">Москва</button><button class="chip" data-place="New York">Нью-Йорк</button><button class="chip" id="locateBtn">◎ МОЯ ПОЗИЦИЯ</button></div></section>
- <section class="section"><div class="eyebrow">02 / ПОЛЯ МОДЕЛИ</div><h2>Метеорологические слои</h2><div class="layergrid" id="layerGrid">
-  <button class="layer active" data-layer="temperature_2m"><b>Температура</b><small>°C · 2 m</small></button><button class="layer" data-layer="apparent_temperature"><b>Ощущается</b><small>°C</small></button>
-  <button class="layer" data-layer="dew_point_2m"><b>Точка росы</b><small>°C</small></button><button class="layer" data-layer="relative_humidity_2m"><b>Влажность</b><small>%</small></button>
-  <button class="layer" data-layer="pressure_msl"><b>Давление MSL</b><small>hPa</small></button><button class="layer" data-layer="wind_speed_10m"><b>Скорость ветра</b><small>km/h</small></button>
-  <button class="layer" data-layer="wind_gusts_10m"><b>Порывы ветра</b><small>km/h</small></button><button class="layer" data-layer="wind_direction_10m"><b>Направление</b><small>градусы</small></button>
-  <button class="layer" data-layer="cloud_cover"><b>Облачность</b><small>% всего</small></button><button class="layer" data-layer="cloud_cover_low"><b>Низкая облачность</b><small>%</small></button>
-  <button class="layer" data-layer="cloud_cover_mid"><b>Средняя облачность</b><small>%</small></button><button class="layer" data-layer="cloud_cover_high"><b>Высокая облачность</b><small>%</small></button>
-  <button class="layer" data-layer="precipitation"><b>Осадки</b><small>mm / h</small></button><button class="layer" data-layer="precipitation_probability"><b>Вероятность</b><small>%</small></button>
-  <button class="layer" data-layer="snowfall"><b>Снегопад</b><small>cm / h</small></button><button class="layer" data-layer="snow_depth"><b>Снежный покров</b><small>m</small></button>
-  <button class="layer" data-layer="visibility"><b>Видимость</b><small>m</small></button><button class="layer" data-layer="uv_index"><b>УФ-индекс</b><small>индекс</small></button>
-  <button class="layer" data-layer="cape"><b>CAPE</b><small>J / kg</small></button><button class="layer" data-layer="convective_inhibition"><b>CIN</b><small>J / kg</small></button>
-  <button class="layer" data-layer="lifted_index"><b>Lifted Index</b><small>K</small></button><button class="layer" data-layer="thunderstorm_probability"><b>Грозовая вероятность</b><small>%</small></button>
-  <button class="layer" data-layer="freezing_level_height"><b>Уровень 0°C</b><small>м над землёй</small></button><button class="layer" data-layer="boundary_layer_height"><b>Пограничный слой</b><small>m</small></button>
- </div><div class="hint">Растровое поле строится по реальным модельным узлам Open‑Meteo, загруженным для текущей области карты. Пространственная интерполяция — визуализация сетки, не независимые наблюдения.</div></section>
- <section class="section"><div class="eyebrow">03 / ВИЗУАЛИЗАЦИЯ</div><h2>Атмосферные эффекты</h2>
-  <div class="toggleline">Векторные потоки ветра <button class="switch on" id="windToggle"></button></div><div class="rangehead"><span>ПЛОТНОСТЬ ЧАСТИЦ</span><b id="densityText">60%</b></div><input class="range" id="density" type="range" min="10" max="100" value="60">
-  <div class="rangehead"><span>СКОРОСТЬ АНИМАЦИИ</span><b id="particleSpeedText">50%</b></div><input class="range" id="particleSpeed" type="range" min="10" max="100" value="50">
-  <div class="rangehead"><span>ТИП ПОГОДНОГО ЭФФЕКТА</span><b id="effectTypeText">АВТОМАТИЧЕСКИ</b></div><select id="effectType" class="effect-select"><option value="auto">По реальному прогнозу</option><option value="none">Без эффекта</option><option value="drizzle">Морось</option><option value="rain">Дождь</option><option value="heavyRain">Сильный дождь / ливень</option><option value="snow">Снег</option><option value="thunder">Гроза и молнии</option><option value="hail">Град</option><option value="sleet">Мокрый снег</option><option value="fog">Туман</option><option value="blizzard">Метель</option></select><div class="rangehead"><span>ИНТЕНСИВНОСТЬ</span><b id="effectIntensityText">65%</b></div><input class="range" id="effectIntensity" type="range" min="10" max="100" value="65"><div class="rangehead"><span>РАЗМЕР ЧАСТИЦ</span><b id="effectSizeText">50%</b></div><input class="range" id="effectSize" type="range" min="10" max="100" value="50"><div class="rangehead"><span>СНОС ВЕТРОМ</span><b id="effectWindText">50%</b></div><input class="range" id="effectWind" type="range" min="0" max="100" value="50">
-  <div class="hint">По умолчанию тип и интенсивность эффектов следуют за выбранным часом прогноза. Ручной режим доступен для предпросмотра; эффекты не являются наблюдением осадков.</div>
- </section>
- <section class="section"><div class="eyebrow">04 / ЛИЧНОЕ ПРОСТРАНСТВО</div><h2>Избранные точки</h2><div class="favlist" id="favorites"><span class="eyebrow">Нет сохранённых точек</span></div><button class="chip" id="savePoint" style="margin-top:9px">＋ Сохранить текущую точку</button><button class="chip" id="compareBtn" style="margin:9px 0 0 4px">⇄ Сравнить места</button></section>
-</aside>
-<section class="mapwrap" id="mapWrap">
- <div id="map"></div><canvas class="mapcanvas" id="fieldCanvas"></canvas><canvas class="mapcanvas" id="particleCanvas"></canvas>
- <div class="maptop"><div class="maptools"><button class="toolbtn active" id="streetBtn">УЛИЦЫ</button><button class="toolbtn" id="topoBtn">РЕЛЬЕФ</button><button class="toolbtn" id="darkBtn">ТЁМНАЯ</button><button class="toolbtn" id="measureBtn">⌁ ИЗМЕРИТЬ</button><button class="toolbtn" id="layerResetBtn">СБРОС</button></div><div class="readout"><strong id="placeName">ОБЗОР МИРА</strong><span id="cursorCoords">50.1109°, 8.6821°</span><br><span id="zoomReadout">МАСШТАБ 5.0</span></div></div>
- <div class="mapbottom"><div class="legend"><span id="legendName">ТЕМПЕРАТУРА · °C</span><div class="legendbar" id="legendBar"></div><div class="legendlabels"><span id="legendMin">−40</span><span id="legendMid">0</span><span id="legendMax">45</span></div></div><div class="stamp" id="dataStamp">СЕТКА МОДЕЛИ · ОЖИДАНИЕ</div></div>
- <div class="map-mobile"><button id="mobileLayers">☷ СЛОИ</button><button id="mobileStorm">ШТОРМ-ЛАБ</button><button id="mobileModels">МОДЕЛИ</button><button id="mobileDetails">◫ ДАННЫЕ</button></div>
+
+<main class="content">
+<section class="page active" id="overview">
+ <div class="hero-weather">
+  <div class="weather-left">
+   <div class="city" id="city">Загрузка...</div><div class="weather-date" id="date">Получаем данные...</div>
+   <div class="big-temp" id="temp">--°</div><div class="weather-condition" id="condition">Ожидание прогноза</div>
+  </div>
+  <div class="weather-right">
+   <div class="weather-sun" id="weatherIcon"></div>
+   <div class="hero-stats">
+    <div class="hero-stat"><span>Ощущается как</span><b id="feels">—</b></div>
+    <div class="hero-stat"><span>Ветер</span><b id="wind">—</b></div>
+    <div class="hero-stat"><span>Влажность</span><b id="humidity">—</b></div>
+    <div class="hero-stat"><span>Давление</span><b id="pressure">—</b></div>
+   </div>
+  </div>
+ </div>
+ <div class="section-label">Почасовой прогноз <span style="color:var(--muted);font-weight:400">/ 24 часа</span></div>
+ <div class="forecast-strip" id="hourly"></div>
+ <div class="columns">
+  <div class="column">
+   <div class="group"><div class="group-heading">Температура <span>24 ч</span></div><div class="group-description">Изменение температуры воздуха в течение суток.</div><div class="chart-box"><div class="chart-header">Температурная кривая <span>°C</span></div><canvas class="chart" id="tempChart"></canvas></div></div>
+   <div class="group"><div class="group-heading">Осадки</div><div class="group-description">Количество осадков и вероятность их выпадения.</div><div class="chart-box"><div class="chart-header">Вероятность осадков <span>%</span></div><canvas class="chart" id="rainChart"></canvas></div></div>
+  </div>
+  <div class="column"><div class="group"><div class="group-heading">Метеопараметры</div><div class="group-description">Текущие метеорологические условия.</div><div class="metric-grid" id="metrics"></div></div></div>
+  <div class="column">
+   <div class="group"><div class="group-heading">Ближайшие 7 дней</div><div class="group-description">Ежедневный прогноз температуры и осадков.</div><div id="daily" class="forecast-list"></div></div>
+   <div class="group"><div class="group-heading">Солнечные данные</div><div class="setting"><div class="setting-head"><span class="setting-name">Восход</span><span class="value" id="sunrise">—</span></div></div><div class="setting"><div class="setting-head"><span class="setting-name">Закат</span><span class="value" id="sunset">—</span></div></div></div>
+  </div>
+ </div>
 </section>
-<aside class="sidebar right" id="rightPanel">
- <section class="section"><div class="sectionhead"><div><div class="eyebrow">05 / ДАННЫЕ ТОЧКИ</div><h2 id="detailPlace">Выбранная точка</h2></div><button class="iconbtn" id="refreshBtn" title="Обновить">↻</button></div>
-  <div class="metricgrid"><div class="metric"><label>ТЕМПЕРАТУРА · 2 М</label><strong id="tempVal">—</strong><small id="feelsVal">Ощущается —</small></div><div class="metric"><label>ВЕТЕР · 10 М</label><strong id="windVal">—</strong><small id="gustVal">Порывы —</small></div><div class="metric"><label>ДАВЛЕНИЕ · MSL</label><strong id="pressureVal">—</strong><small>hPa</small></div><div class="metric"><label>ОТНОСИТЕЛЬНАЯ ВЛАЖНОСТЬ</label><strong id="humidityVal">—</strong><small>на высоте 2 м</small></div></div><div class="statusnote" id="weatherSummary">Ожидание модельных данных…</div>
- </section>
- <section class="section"><div class="eyebrow">06 / АКТИВНЫЙ ПАРАМЕТР</div><h2 id="activeParamName">Температура на 2 м</h2><div class="metricgrid"><div class="metric"><label>ВЫБРАННЫЙ ЧАС</label><strong id="layerValue">—</strong><small id="layerUnit">°C</small></div><div class="metric"><label>СТАТУС ДАННЫХ</label><strong style="font-size:13px" id="layerStatus">LOADING</strong><small id="layerSource">Open‑Meteo</small></div></div><div class="datarow"><span>Координаты</span><b id="detailCoords">—</b></div><div class="datarow"><span>Время модели</span><b id="detailTime">—</b></div><div class="datarow"><span>Высота</span><b id="elevation">—</b></div></section>
- <section class="section"><div class="sectionhead"><div><div class="eyebrow">07 / ПРОГНОЗ</div><h2>Почасовой прогноз</h2></div><span class="eyebrow">72 Ч</span></div><canvas class="chart" id="forecastChart" width="600" height="210"></canvas><div class="datarow"><span>Модель</span><b id="modelName">Open‑Meteo</b></div><div class="datarow"><span>Последнее получение</span><b id="updateTime">—</b></div></section>
- <section class="section" id="modelConsensusSection"><div class="eyebrow">07A / MULTI-MODEL</div><h2>Согласие прогностических моделей</h2><div class="datarow"><span>Медиана осадков за час</span><b id="consensusPrecip">—</b></div><div class="datarow"><span>Диапазон моделей min–max</span><b id="consensusSpread">—</b></div><div class="datarow"><span>Вероятность по ансамблю</span><b id="ensembleProbability">—</b></div><div class="datarow"><span>Доступные модели</span><b id="modelCount">ОЖИДАНИЕ</b></div><button class="chip" id="modelCompareBtn" style="width:100%;margin-top:8px">СРАВНИТЬ МОДЕЛИ И ИНДЕКСЫ</button><div class="hint">Медиана и разброс рассчитываются по отдельным модельным прогонам. Ансамблевая вероятность — доля членов ансамбля с осадками более 0,1 мм/ч; это не гарантия осадков в конкретной точке.</div></section>
- <section class="section"><div class="eyebrow">08 / КОНВЕКТИВНАЯ ДИАГНОСТИКА</div><h2>Штормовой анализ</h2><div class="datarow"><span>Энергия конвекции (CAPE)</span><b id="capeVal">—</b></div><div class="datarow"><span>Подавление конвекции (CIN)</span><b id="cinVal">—</b></div><div class="datarow"><span>Индекс подъёма (LI)</span><b id="liVal">—</b></div><div class="datarow"><span>Вероятность грозы</span><b id="thunderProbVal">—</b></div><div class="datarow"><span>Уровень конденсации (LCL)</span><b id="lclVal">—</b></div><div class="datarow"><span>SRH 0–1 / 0–3 км</span><b id="srhVal">—</b></div><div class="datarow"><span>Сдвиг ветра 0–6 км</span><b id="shearVal">—</b></div><div class="datarow"><span>Комплексные индексы SCP / STP</span><b id="compositeVal">—</b></div><div class="datarow"><span>Энергия нисходящего потока (DCAPE)</span><b id="dcapeVal">—</b></div><div class="hint">SRH, сдвиг, SCP и STP вычисляются из доступного вертикального ветрового профиля приближённо. Это диагностика модели, не официальное предупреждение. DCAPE не выводится без надёжного downdraft parcel расчёта.</div></section>
- <section class="section"><div class="eyebrow">09 / ВЕРТИКАЛЬНЫЙ ПРОФИЛЬ</div><h2>Термодинамический профиль</h2><div class="tabs"><button class="active" data-profile="skew">SKEW‑T</button><button data-profile="hodo">ГОДОГРАФ</button></div><canvas class="profile" id="profileCanvas" width="600" height="300"></canvas><div class="statusnote" id="profileStatus">Профиль загружается…</div></section>
-</aside>
+
+<section class="page" id="weather">
+ <div class="columns">
+  <div class="column"><div class="group"><div class="group-heading">Температура</div><p class="group-description">Термодинамические характеристики приземного слоя.</p><div id="tempSettings"></div></div><div class="group"><div class="group-heading">Влажность</div><p class="group-description">Влажность и характеристики насыщения воздуха.</p><div id="humiditySettings"></div></div></div>
+  <div class="column"><div class="group"><div class="group-heading">Ветер</div><p class="group-description">Ветровые параметры и порывы.</p><div id="windSettings"></div></div><div class="group"><div class="group-heading">Давление</div><p class="group-description">Атмосферное давление и тенденции.</p><div id="pressureSettings"></div></div></div>
+  <div class="column"><div class="group"><div class="group-heading">Осадки</div><p class="group-description">Осадки, снег и вероятность выпадения.</p><div id="precipSettings"></div></div><div class="group"><div class="group-heading">Облачность</div><p class="group-description">Общая и послойная облачность.</p><div id="cloudSettings"></div></div></div>
+ </div>
+</section>
+
+<section class="page" id="forecast">
+ <div class="group-heading">Временная шкала прогноза <span>Почасовые данные модели</span></div>
+ <p class="group-description">Почасовые значения прогноза. Выберите параметр для анализа.</p>
+ <div class="setting-head" style="margin:12px 0"><span class="setting-name">Параметр прогноза</span><select class="select" id="forecastVariable">
+  <option value="temperature_2m">Температура</option><option value="precipitation">Осадки</option><option value="wind_speed_10m">Скорость ветра</option><option value="relative_humidity_2m">Влажность</option><option value="cloud_cover">Облачность</option><option value="pressure_msl">Давление</option><option value="cape">CAPE</option><option value="convective_inhibition">CIN</option><option value="lifted_index">Lifted Index</option>
+ </select></div>
+ <div class="chart-box"><div class="chart-header" id="forecastChartTitle">График прогноза <span>Почасовой</span></div><canvas class="chart" id="forecastChart" style="height:260px"></canvas></div>
+
+ <div class="model-panel">
+  <div class="group-heading">Сравнение прогностических моделей <span id="modelUpdated">Ожидание данных</span></div>
+  <p class="group-description">Независимые расчёты моделей ECMWF, GFS и ICON. Сравнение относится к одной точке и одинаковым временным отметкам.</p>
+  <div class="hour-select-row"><label for="modelHour">Час анализа</label><select class="select" id="modelHour"></select><span class="data-pill" id="modelCount">0 моделей</span></div>
+  <div class="model-grid" id="modelCards">
+   <div class="model-card"><strong>ECMWF IFS</strong><div class="model-value">—</div><small>Ожидание данных</small></div>
+   <div class="model-card"><strong>GFS</strong><div class="model-value">—</div><small>Ожидание данных</small></div>
+   <div class="model-card"><strong>ICON</strong><div class="model-value">—</div><small>Ожидание данных</small></div>
+  </div>
+  <div class="section-label">Согласованность моделей по осадкам</div>
+  <div class="consensus-bar"><span id="consensusFill"></span></div>
+  <div class="setting-head"><span class="setting-name" id="consensusText">Ожидание результатов моделей</span><span class="value" id="consensusRange">—</span></div>
+  <div class="model-note" id="consensusNote">Медиана — центральная оценка среди доступных моделей. Разброс показывает различие решений моделей, а не вероятность осадков.</div>
+  <table class="model-table">
+   <thead><tr><th>Модель</th><th>Осадки, мм/ч</th><th>Вероятность</th></tr></thead>
+   <tbody id="modelTable"><tr><td colspan="3">Данные загружаются…</td></tr></tbody>
+  </table>
+  <div class="model-note">Вероятность отображается только если модель реально вернула precipitation_probability. Нулевое количество осадков в одном прогоне не означает нулевой риск осадков.</div>
+ </div>
+ <div class="section-label">Прогноз по дням</div><div class="forecast-list" id="forecastDays"></div>
+</section>
+
+<section class="page" id="radar">
+ <div class="group-heading">Карта и осадки <span>Интерактивная карта</span></div>
+ <p class="group-description">Выберите точку для получения прогноза в выбранных координатах.</p>
+ <div class="map-tools"><button class="active" id="standardMap">Обычная карта</button><button id="darkMap">Тёмная карта</button><button id="myLocation">Моё местоположение</button></div>
+ <div id="map"></div>
+ <p class="group-description" style="margin-top:12px">Сейчас отображается базовая картографическая подложка. Реальный радиолокационный слой пока не подключён.</p>
+</section>
+
+<section class="page" id="satellite">
+ <div class="group-heading">Спутниковые снимки <span>Дистанционное зондирование</span></div>
+ <p class="group-description">Спутниковые продукты требуют отдельного источника изображений.</p>
+ <div class="chart-box" style="min-height:250px;display:grid;place-items:center;text-align:center"><div><div style="font-size:40px;color:var(--accent)" id="satelliteIcon"></div><strong>Источник спутниковых данных</strong><p class="group-description">Спутниковый слой ещё не подключён. Здесь не используется поддельная спутниковая картинка.</p><span class="value">ИСТОЧНИК НЕ ПОДКЛЮЧЁН</span></div></div>
+ <div class="columns">
+  <div class="column"><div class="group"><div class="group-heading">Видимый диапазон</div><div class="setting-desc" style="margin-left:0">Отражённое солнечное излучение, дневные изображения.</div></div></div>
+  <div class="column"><div class="group"><div class="group-heading">Инфракрасный диапазон</div><div class="setting-desc" style="margin-left:0">Инфракрасные данные и температура верхней границы облаков.</div></div></div>
+  <div class="column"><div class="group"><div class="group-heading">Управление снимками</div><div class="setting-desc" style="margin-left:0">Выбор времени, продукта и анимация кадров после подключения источника.</div></div></div>
+ </div>
+</section>
+
+<section class="page" id="atmosphere">
+ <div class="columns">
+  <div class="column"><div class="group"><div class="group-heading">Индексы неустойчивости</div><p class="group-description">Параметры конвективной неустойчивости для выбранного часа.</p><div id="instability"></div></div></div>
+  <div class="column"><div class="group"><div class="group-heading">Структура облаков</div><p class="group-description">Вертикальное распределение облачности.</p><div id="cloudStructure"></div></div></div>
+  <div class="column"><div class="group"><div class="group-heading">Дополнительная диагностика</div><p class="group-description">Дополнительные метеорологические показатели.</p><div id="diagnostics"></div></div></div>
+ </div>
+ <div class="hour-select-row"><label for="atmosHour">Час диагностики</label><select class="select" id="atmosHour"></select></div>
+ <div class="chart-box"><div class="chart-header">Изменение CAPE <span>Дж/кг</span></div><canvas class="chart" id="capeChart"></canvas></div>
+ <p class="group-description">CAPE характеризует доступную энергию конвекции, CIN — препятствие для её запуска, Lifted Index — плавучесть воздушного пакета. Эти параметры не являются прогнозом количества осадков. SRH, сдвиг ветра, DCAPE, LCL и другие показатели не подменяются догадками: если источник их не предоставляет, они отмечаются как недоступные.</p>
+</section>
+
+<section class="page" id="visuals">
+ <div class="columns">
+  <div class="column">
+   <div class="group">
+    <div class="group-heading">Атмосферные эффекты</div><p class="group-description">Визуальные эффекты фоновой атмосферы.</p>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Фоновые частицы</span><button class="toggle on" data-toggle="particles" aria-label="Фоновые частицы"></button></div><div class="setting-desc">Декоративные частицы на фоне интерфейса.</div></div>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Мягкое свечение</span><button class="toggle on" data-toggle="glow" aria-label="Мягкое свечение"></button></div><div class="setting-desc">Световые блики и атмосферное свечение.</div></div>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Анимация погоды</span><button class="toggle on" data-toggle="weatherFx" aria-label="Анимация погоды"></button></div><div class="setting-desc">Анимация выбранного погодного явления.</div></div>
+   </div>
+   <div class="group">
+    <div class="group-heading">Тип явления</div><p class="group-description">Автоматический режим анализирует выбранный час прогноза. Ручной режим остаётся доступен.</p>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Погодный режим</span><select class="select" id="weatherMode">
+     <option value="auto">Автоматически по прогнозу</option><option value="rain">Дождь</option><option value="heavyRain">Сильный дождь</option><option value="snow">Снег</option><option value="blizzard">Метель</option><option value="thunder">Гроза</option><option value="hail">Град</option><option value="fog">Туман</option><option value="drizzle">Морось</option><option value="none">Без эффекта</option>
+    </select></div></div>
+    <div class="hour-select-row"><label for="effectHour">Час прогноза для эффекта</label><select class="select" id="effectHour"></select></div>
+    <div class="visual-preview" id="visualPreview"><div class="preview-scene"></div><div class="preview-title">Предпросмотр погодного эффекта</div></div>
+    <div class="effect-label" id="effectStatus">Эффект: автоматически</div>
+   </div>
+  </div>
+  <div class="column">
+   <div class="group"><div class="group-heading">Настройки частиц</div>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Плотность частиц</span><span class="value" id="densityVal">65%</span></div><div class="range-row"><input type="range" min="0" max="100" value="65" id="density"></div></div>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Скорость анимации</span><span class="value" id="speedVal">50%</span></div><div class="range-row"><input type="range" min="0" max="100" value="50" id="fxSpeed"></div></div>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Размер частиц</span><span class="value" id="sizeVal">50%</span></div><div class="range-row"><input type="range" min="0" max="100" value="50" id="particleSize"></div></div>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Снос ветром</span><span class="value" id="windVal">35%</span></div><div class="range-row"><input type="range" min="0" max="100" value="35" id="windDrift"></div></div>
+    <div class="setting"><div class="setting-head"><span class="setting-name">Яркость эффекта</span><span class="value" id="glowVal">60%</span></div><div class="range-row"><input type="range" min="0" max="100" value="60" id="glowIntensity"></div></div>
+   </div>
+  </div>
+  <div class="column">
+   <div class="group"><div class="group-heading">Цветовая схема</div><p class="group-description">Выбор цветового акцента интерфейса.</p>
+    <div class="color-row">
+     <button class="swatch active" style="background:#c99bdd" data-color="#c99bdd" aria-label="Фиолетовый"></button>
+     <button class="swatch" style="background:#83b8e9" data-color="#83b8e9" aria-label="Голубой"></button>
+     <button class="swatch" style="background:#7dd1b4" data-color="#7dd1b4" aria-label="Зелёный"></button>
+     <button class="swatch" style="background:#e8a4b7" data-color="#e8a4b7" aria-label="Розовый"></button>
+     <button class="swatch" style="background:#e3c17b" data-color="#e3c17b" aria-label="Золотой"></button>
+    </div>
+   </div>
+   <div class="group"><div class="group-heading">Информация</div><p class="group-description">Эффекты визуализируют прогноз, но не являются реальными радарными или спутниковыми наблюдениями.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="charts">
+ <div class="group-heading">Визуализация данных <span>Выход модели</span></div>
+ <div class="setting-head" style="margin:14px 0"><span class="setting-name">Выбрать параметр</span><select class="select" id="chartVariable">
+  <option value="temperature_2m">Температура</option><option value="dew_point_2m">Точка росы</option><option value="relative_humidity_2m">Влажность</option><option value="wind_speed_10m">Скорость ветра</option><option value="pressure_msl">Давление</option><option value="precipitation">Осадки</option><option value="cloud_cover">Облачность</option><option value="cape">CAPE</option><option value="convective_inhibition">CIN</option><option value="lifted_index">Lifted Index</option><option value="visibility">Видимость</option>
+ </select></div>
+ <div class="chart-box"><div class="chart-header" id="mainChartTitle">Изменение параметра <span>24 часа</span></div><canvas class="chart" id="mainChart" style="height:300px"></canvas></div>
+ <div class="group-heading">Информация о данных</div><p class="group-description">Почасовые значения прогноза из Open-Meteo. График обновляется при выборе переменной.</p>
+</section>
+
+<section class="page" id="settings">
+ <div class="columns">
+  <div class="column"><div class="group"><div class="group-heading">Основные настройки</div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Единицы температуры</span><select class="select" id="tempUnit"><option value="celsius">Цельсий °C</option><option value="fahrenheit">Фаренгейт °F</option></select></div></div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Единицы скорости ветра</span><select class="select" id="windUnit"><option value="kmh">км/ч</option><option value="ms">м/с</option><option value="mph">миль/ч</option></select></div></div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Единицы давления</span><select class="select" id="pressureUnit"><option value="hpa">гПа</option><option value="mmhg">мм рт. ст.</option></select></div></div>
+  </div></div>
+  <div class="column"><div class="group"><div class="group-heading">Обновление данных</div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Автоматическое обновление</span><button class="toggle on" data-toggle="autoRefresh"></button></div></div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Интервал обновления</span><select class="select" id="refreshInterval"><option value="300000">5 минут</option><option value="900000">15 минут</option><option value="1800000">30 минут</option></select></div></div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Последнее обновление</span><span class="value" id="lastUpdate">—</span></div></div>
+  </div></div>
+  <div class="column"><div class="group"><div class="group-heading">Интерфейс</div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Компактный интерфейс</span><button class="toggle" data-toggle="compact"></button></div></div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Анимации интерфейса</span><button class="toggle on" data-toggle="animations"></button></div></div>
+   <div class="setting"><div class="setting-head"><span class="setting-name">Тёмная тема</span><button class="toggle on" data-toggle="dark"></button></div></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="page" id="favorites">
+ <div class="group-heading">Сохранённые места <span>Локальное хранилище</span></div><p class="group-description">Сохранённые города и точки. Нажмите на место, чтобы загрузить его прогноз.</p>
+ <div id="favoriteList"></div><button class="action-btn primary" id="saveCurrent">＋ Добавить текущее место</button>
+</section>
+<div class="footer">ATMOS WEATHER SYSTEM · OPEN-METEO · MULTI-MODEL · LIQUID GLASS</div>
 </main>
-<footer class="bottom"><div class="timehead"><strong id="timeLabel">—</strong><small id="timeSub">ВРЕМЕННАЯ ШКАЛА · МЕСТНОЕ ВРЕМЯ</small></div><div class="timeline"><div class="timecontrols"><button class="play" id="playBtn">▶</button><input class="timeinput" id="timeRange" type="range" min="0" max="71" value="0"><button class="iconbtn" id="nowBtn" style="width:auto;padding:0 8px;font:9px var(--mono)">СЕЙЧАС</button></div><div class="ticks"><span>СЕЙЧАС</span><span>+18H</span><span>+36H</span><span>+54H</span><span>+72H</span></div></div><div class="speed"><span>СКОРОСТЬ</span><select id="speedSelect"><option value="1400">1×</option><option value="700">2×</option><option value="350">4×</option><option value="180">8×</option></select><span id="updateStamp">МОДЕЛЬ</span></div></footer>
-<div class="toast hidden" id="toast"></div>
-<div class="modalback hidden" id="modalBack"><div class="modal"><div class="modalhead"><div><div class="eyebrow" id="modalEyebrow">ATMOS / УПРАВЛЕНИЕ</div><h2 id="modalTitle" style="font-size:14px;margin:4px 0 0">Настройки</h2></div><button class="modalclose" id="modalClose">×</button></div><div class="modalbody" id="modalBody"></div></div></div>
 </div>
+</div>
+<div class="toast" id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-(()=>{"use strict";
-const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=(v,d=0)=>v==null||!Number.isFinite(+v)?"—":(+v).toFixed(d),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const layerMeta={
- temperature_2m:["Температура на 2 м","°C",-40,45],apparent_temperature:["Ощущаемая температура","°C",-40,45],dew_point_2m:["Точка росы","°C",-40,30],relative_humidity_2m:["Относительная влажность","%",0,100],pressure_msl:["Давление MSL","hPa",950,1050],wind_speed_10m:["Скорость ветра","km/h",0,120],wind_gusts_10m:["Порывы ветра","km/h",0,150],wind_direction_10m:["Направление ветра","°",0,360],cloud_cover:["Облачность","%",0,100],cloud_cover_low:["Низкая облачность","%",0,100],cloud_cover_mid:["Средняя облачность","%",0,100],cloud_cover_high:["Высокая облачность","%",0,100],precipitation:["Осадки за час","mm",0,20],precipitation_probability:["Вероятность осадков","%",0,100],snowfall:["Снегопад","cm/h",0,10],snow_depth:["Снежный покров","m",0,2],visibility:["Видимость","km",0,40],uv_index:["УФ-индекс","",0,12],cape:["CAPE","J/kg",0,4000],convective_inhibition:["CIN","J/kg",-500,0],lifted_index:["Lifted Index","K",-10,10],thunderstorm_probability:["Грозовая вероятность","%",0,100],freezing_level_height:["Уровень 0°C","m",0,6000],boundary_layer_height:["Пограничный слой","m",0,4000]
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const svg=paths=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+const paths={
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/>',
+ radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5"/>',
+ satellite:'<path d="m7 7 10 10M5 9l4-4 3 3-4 4zM15 15l4-4 3 3-4 4z"/><path d="M3 21l5-5m-2 5 5-5"/>',
+ wind:'<path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h6"/>',
+ sparkles:'<path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>',
+ chart:'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z"/>',
+ refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/>',
+ moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"/>',
+ expand:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ enter:'<path d="M5 12h14m-6-6 6 6-6 6"/>'
 };
-const hourlyVars=Object.keys(layerMeta).join(",")+",weather_code,rain,showers,"+",temperature_1000hPa,temperature_925hPa,temperature_850hPa,temperature_700hPa,temperature_500hPa,temperature_300hPa,temperature_250hPa,temperature_200hPa,dew_point_1000hPa,dew_point_925hPa,dew_point_850hPa,dew_point_700hPa,dew_point_500hPa,dew_point_300hPa,dew_point_250hPa,dew_point_200hPa,wind_speed_1000hPa,wind_speed_925hPa,wind_speed_850hPa,wind_speed_700hPa,wind_speed_500hPa,wind_speed_300hPa,wind_speed_250hPa,wind_speed_200hPa,wind_direction_1000hPa,wind_direction_925hPa,wind_direction_850hPa,wind_direction_700hPa,wind_direction_500hPa,wind_direction_300hPa,wind_direction_250hPa,wind_direction_200hPa,geopotential_height_1000hPa,geopotential_height_925hPa,geopotential_height_850hPa,geopotential_height_700hPa,geopotential_height_500hPa,geopotential_height_300hPa,geopotential_height_250hPa,geopotential_height_200hPa";
-const gridVars="temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,precipitation_probability,cloud_cover,cape,relative_humidity_2m";
-const pressureLevels=[1000,925,850,700,500,300,250,200],levelHeights=[110,800,1500,3000,5600,9200,10400,11800];
-const state={lat:50.1109,lon:8.6821,name:"Frankfurt am Main",weather:null,index:0,layer:"temperature_2m",mode:"map",playing:false,playTimer:null,grid:[],gridToken:0,gridTimer:null,wind:true,precip:false,lightning:false,haze:false,effectType:"auto",autoEffectType:"none",autoEffectIntensity:20,modelRuns:[],ensembleRuns:[],modelToken:0,modelLoading:false,effectIntensity:65,effectSize:50,effectWind:50,effectParticles:[],measure:false,measurePts:[],measureLine:null,favs:[],profileMode:"skew",radarFrames:[],radarIndex:0,radarTimer:null,base:null,satelliteLayer:null,radarLayer:null,satelliteProduct:"VIIRS_SNPP_CorrectedReflectance_TrueColor",satOffset:1,profile:null,compare:null,rendering:true};
-const map=L.map("map",{zoomControl:true,preferCanvas:true,worldCopyJump:true,minZoom:2,maxZoom:18}).setView([state.lat,state.lon],5);
-const bases={street:L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}),topo:L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:'© OpenTopoMap'}),dark:L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:'© CARTO'})};
-state.base=bases.street.addTo(map);
-const point=L.circleMarker([state.lat,state.lon],{radius:6,color:"#fff",weight:2,fillColor:"#087f8c",fillOpacity:1}).addTo(map);
-const field=$("fieldCanvas"),fctx=field.getContext("2d"),particles=$("particleCanvas"),pctx=particles.getContext("2d");let dpr=1,raf=0,lastFrame=0,gridBoundsKey="";
+function icon(name){return svg(paths[name]||paths.sparkles)}
+document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
+$("brandIcon").innerHTML=icon("sparkles");$("pageIcon").innerHTML=icon("grid");
+$("searchIcon").innerHTML=icon("search");$("enterIcon").innerHTML=icon("enter");
+$("satelliteIcon").innerHTML=icon("satellite");
 
-const iconPaths={temperature:'<path d="M14 14.5V5a3 3 0 0 0-6 0v9.5a5 5 0 1 0 6 0Z"/><path d="M11 8v9"/>',thermo:'<path d="M14 14.5V5a3 3 0 0 0-6 0v9.5a5 5 0 1 0 6 0Z"/>',dew:'<path d="M12 3C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-11Z"/>',humidity:'<path d="M12 3C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-11Z"/><path d="M9 15h.01M15 12h.01"/>',pressure:'<circle cx="12" cy="12" r="9"/><path d="M12 12 17 8M7 16h10"/>',wind:'<path d="M3 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h7"/>',gust:'<path d="M2 7h15a3 3 0 1 0-3-3M2 12h19M2 17h12a3 3 0 1 1-3 3"/>',direction:'<path d="M12 22V3M5 10l7-7 7 7"/>',cloud:'<path d="M5 18h13a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.5 4.5 0 0 0-2 9Z"/>',rain:'<path d="M5 15h13a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.5 4.5 0 0 0-2 9Z"/><path d="m8 18-1 3m6-3-1 3m6-3-1 3"/>',snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8 4l4 2 4-2M8 20l4-2 4 2"/>',visibility:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',uv:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',storm:'<path d="M5 15h13a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.5 4.5 0 0 0-2 9Z"/><path d="m13 13-4 6h4l-1 4 5-7h-4l1-3Z"/>',level:'<path d="M4 19h16M6 15h12M8 11h8M10 7h4M12 3v16"/>',layer:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>'};
-const iconForLayer={temperature_2m:'temperature',apparent_temperature:'thermo',dew_point_2m:'dew',relative_humidity_2m:'humidity',pressure_msl:'pressure',wind_speed_10m:'wind',wind_gusts_10m:'gust',wind_direction_10m:'direction',cloud_cover:'cloud',cloud_cover_low:'cloud',cloud_cover_mid:'cloud',cloud_cover_high:'cloud',precipitation:'rain',precipitation_probability:'rain',snowfall:'snow',snow_depth:'snow',visibility:'visibility',uv_index:'uv',cape:'storm',convective_inhibition:'level',lifted_index:'level',thunderstorm_probability:'storm',freezing_level_height:'level',boundary_layer_height:'layer'};
-function iconSvg(name){return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name]||iconPaths.layer}</svg>`}
-document.querySelectorAll('.layer').forEach(b=>{const key=b.dataset.layer;b.insertAdjacentHTML('afterbegin',`<span class="layer-icon">${iconSvg(iconForLayer[key])}</span>`)});
-const navGlyphs={map:'layer',satellite:'visibility',radar:'rain',storm:'storm'};document.querySelectorAll('[data-mode]').forEach(b=>b.insertAdjacentHTML('afterbegin',iconSvg(navGlyphs[b.dataset.mode])));
-const toolGlyphs={street:'layer',topo:'level',dark:'visibility',measure:'direction',layerReset:'layer'};[['streetBtn','street'],['topoBtn','topo'],['darkBtn','dark'],['measureBtn','measure'],['layerResetBtn','layerReset']].forEach(([id,k])=>{const b=$(id);if(b)b.insertAdjacentHTML('afterbegin',iconSvg(toolGlyphs[k]))});
-function setEffect(type){state.effectType=type;$('effectType').value=type;const names={auto:"АВТОМАТИЧЕСКИ",none:'ВЫКЛЮЧЕНО',drizzle:'МОРОСЬ',rain:'ДОЖДЬ',heavyRain:'СИЛЬНЫЙ ДОЖДЬ',snow:'СНЕГ',thunder:'ГРОЗА',hail:'ГРАД',sleet:'МОКРЫЙ СНЕГ',fog:'ТУМАН',blizzard:'МЕТЕЛЬ'};$('effectTypeText').textContent=type==="auto"?"АВТО · "+(names[state.autoEffectType]||"БЕЗ ОСАДКОВ"):names[type]||'ВЫКЛЮЧЕНО';resetEffectParticles()}
-function resetEffectParticles(){const w=$('mapWrap').clientWidth||innerWidth,h=$('mapWrap').clientHeight||innerHeight;const activeType=state.effectType==='auto'?state.autoEffectType:state.effectType;const effectIntensity=state.effectType==='auto'?state.autoEffectIntensity:state.effectIntensity;const base=activeType==='fog'?Math.round(10*effectIntensity/65):Math.round((innerWidth<700?100:180)*effectIntensity/65*+$('density').value/60);state.effectParticles=Array.from({length:clamp(base,8,650)},()=>({x:Math.random()*w,y:Math.random()*h,z:.5+Math.random()*1.5,phase:Math.random()*Math.PI*2,drift:(Math.random()-.5)*1.5}))}
-$('effectType').onchange=e=>setEffect(e.target.value);
-$('effectIntensity').oninput=e=>{state.effectIntensity=+e.target.value;$('effectIntensityText').textContent=e.target.value+'%';resetEffectParticles()};
-$('effectSize').oninput=e=>{state.effectSize=+e.target.value;$('effectSizeText').textContent=e.target.value+'%'};
-$('effectWind').oninput=e=>{state.effectWind=+e.target.value;$('effectWindText').textContent=e.target.value+'%'};
-
-function toast(s){const e=$("toast");e.textContent=s;e.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hidden"),3600)}
-function setStatus(s){$("systemStatus").textContent=s}
-function currentHour(){return clamp(state.index,0,(state.weather?.hourly?.time?.length||1)-1)}
-function valueAt(key,index=currentHour()){const a=state.weather?.hourly?.[key],v=a?.[index]??null;return key==="visibility"&&v!=null?v/1000:v}
-function currentVal(key){return state.weather?.current?.[key]??valueAt(key,0)}
-function updateCoords(){const c=map.getCenter();$("cursorCoords").textContent=`${c.lat.toFixed(3)}°, ${c.lng.toFixed(3)}°`;$("zoomReadout").textContent="МАСШТАБ "+map.getZoom().toFixed(1)}
-map.on("mousemove",e=>$("cursorCoords").textContent=`${e.latlng.lat.toFixed(4)}°, ${e.latlng.lng.toFixed(4)}°`);
-map.on("moveend zoomend",()=>{updateCoords();scheduleGridFetch();drawField()});
-map.on("click",e=>{if(state.measure){state.measurePts.push(e.latlng);if(state.measurePts.length===2){const [a,b]=state.measurePts,km=map.distance(a,b)/1000;if(state.measureLine)map.removeLayer(state.measureLine);state.measureLine=L.polyline([a,b],{color:"#087f8c",weight:2,dashArray:"5 5"}).addTo(map);state.measureLine.bindTooltip(km.toFixed(2)+" km").openTooltip();toast("Измеренное расстояние: "+km.toFixed(2)+" км");state.measurePts=[];state.measure=false;$("measureBtn").classList.remove("active")}return}selectPoint(e.latlng.lat,e.latlng.lng,"Выбранная точка")});
-function normalizeLon(l){return ((l+180)%360+360)%360-180}
-const deterministicModels=[
- {id:"ecmwf_ifs025",name:"ECMWF IFS",short:"ECMWF"},
- {id:"gfs_seamless",name:"NOAA GFS",short:"GFS"},
- {id:"icon_seamless",name:"DWD ICON",short:"ICON"},
- {id:"meteofrance_seamless",name:"Météo-France",short:"ARPEGE"}
+const S={
+ lat:54.7388,lon:55.9721,city:"Уфа",data:null,models:{},
+ tempUnit:"celsius",windUnit:"kmh",pressureUnit:"hpa",
+ toggles:{particles:true,glow:true,weatherFx:true,autoRefresh:true,compact:false,animations:true,dark:true},
+ map:null,marker:null,layer:null,refreshTimer:null,particles:[],
+ requestSequence:0,searchSequence:0,animationFrame:null,weatherFrame:null,lastFrame:0,
+ reducedMotion:window.matchMedia("(prefers-reduced-motion: reduce)").matches
+};
+const MODEL_LIST=[
+ {id:"ecmwf_ifs025",name:"ECMWF IFS"},
+ {id:"ncep_gfs_seamless",name:"GFS"},
+ {id:"icon_global",name:"ICON"}
 ];
-const ensembleModels=[
- {id:"ecmwf_ifs025_ensemble",name:"ECMWF ENS"},
- {id:"ncep_gefs_seamless",name:"GEFS"},
- {id:"icon_seamless_eps",name:"ICON EPS"}
-];
-function nearestTimeIndex(times,time){if(!Array.isArray(times)||!times.length||!time)return -1;let best=-1,delta=Infinity;const target=Date.parse(time);for(let i=0;i<times.length;i++){const d=Math.abs(Date.parse(times[i])-target);if(Number.isFinite(d)&&d<delta){delta=d;best=i}}return delta<=90*60*1000?best:-1}
-function modelValue(run,key,index=state.index){const baseTime=state.weather?.hourly?.time?.[index];const j=nearestTimeIndex(run?.hourly?.time,baseTime);return j<0?null:(run.hourly[key]?.[j]??null)}
-function quantile(values,q){const a=values.filter(Number.isFinite).slice().sort((x,y)=>x-y);if(!a.length)return null;const p=(a.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return a[lo]+(a[hi]-a[lo])*(p-lo)}
-function modelPrecipAt(index=state.index){const vals=state.modelRuns.map(r=>modelValue(r,"precipitation",index)).filter(Number.isFinite);return vals.length>=2?quantile(vals,.5):null}
-function ensembleMembers(run){const h=run?.hourly||{};return Object.keys(h).filter(k=>/^precipitation_member\d+$/i.test(k)).map(k=>h[k]).filter(Array.isArray)}
-function ensembleStatsAt(index=state.index){const time=state.weather?.hourly?.time?.[index];if(!time)return null;const vals=[];for(const run of state.ensembleRuns){const members=ensembleMembers(run),j=nearestTimeIndex(run.hourly.time,time);if(j<0)continue;for(const a of members){const v=a[j];if(Number.isFinite(v))vals.push(v)}}if(!vals.length)return null;return{probability:100*vals.filter(v=>v>.1).length/vals.length,median:quantile(vals,.5),p10:quantile(vals,.1),p90:quantile(vals,.9),members:vals.length}}
-function modelConsensusAt(index=state.index){const vals=state.modelRuns.map(r=>modelValue(r,"precipitation",index)).filter(Number.isFinite);if(vals.length<2)return null;return{median:quantile(vals,.5),min:Math.min(...vals),max:Math.max(...vals),wet:100*vals.filter(v=>v>.1).length/vals.length,count:vals.length,values:vals}}
-function forecastEffect(){const h=state.weather?.hourly||{},i=currentHour(),get=k=>h[k]?.[i]??null;const code=get("weather_code"),snow=get("snowfall")||0,rain=Math.max(get("rain")||0,get("showers")||0,modelPrecipAt(i)??get("precipitation")??0),prob=get("precipitation_probability"),gust=get("wind_gusts_10m")??state.weather?.current?.wind_gusts_10m,wind=get("wind_speed_10m")??state.weather?.current?.wind_speed_10m,cape=get("cape"),stormProb=get("thunderstorm_probability"),vis=get("visibility");const ens=ensembleStatsAt(i),wetProb=ens?.probability??prob;
- if(code===45||code===48||(vis!=null&&vis<1200))return"fog";
- if(code===96||code===99)return"hail";
- if(snow>.05||[71,73,75,77,85,86].includes(code))return((wind||0)>28||(gust||0)>45)?"blizzard":"snow";
- if(code===56||code===57||code===66||code===67||code===68||code===69)return"sleet";
- if([51,53,55].includes(code))return"drizzle";
- if([61,63,65,80,81,82].includes(code)&&rain<=.1)return(code===65||code===82)?"heavyRain":"rain";
- if(code===95||(stormProb!=null&&stormProb>=35)||(cape!=null&&cape>=1000&&rain>.5&&wetProb>=50))return"thunder";
- if(rain>.1||(wetProb!=null&&wetProb>=55)){if(rain>=5)return"heavyRain";if(rain>=1.5)return"rain";return"drizzle"}
- return"none"}
-function syncAutoEffect(){if(state.effectType!=="auto")return;const next=forecastEffect(),h=state.weather?.hourly||{},i=currentHour(),rain=Math.max(modelPrecipAt(i)??h.precipitation?.[i]??0,h.rain?.[i]||0,h.showers?.[i]||0),snow=h.snowfall?.[i]||0,wind=h.wind_speed_10m?.[i]||0,gust=h.wind_gusts_10m?.[i]||0,vis=h.visibility?.[i];let intensity=next==="fog"?clamp(78-(vis||5000)/100,25,85):next==="snow"||next==="blizzard"?clamp(25+snow*13+wind*.35,22,100):next==="hail"||next==="thunder"?clamp(38+rain*7+gust*.25,35,100):clamp(18+rain*12,18,100);const changed=next!==state.autoEffectType||Math.abs(intensity-state.autoEffectIntensity)>12;state.autoEffectType=next;state.autoEffectIntensity=intensity;if(changed)resetEffectParticles();const names={none:"БЕЗ ОСАДКОВ",drizzle:"МОРОСЬ",rain:"ДОЖДЬ",heavyRain:"ЛИВЕНЬ",snow:"СНЕГ",thunder:"ГРОЗА",hail:"ГРАД",sleet:"МОКРЫЙ СНЕГ",fog:"ТУМАН",blizzard:"МЕТЕЛЬ"};$("effectTypeText").textContent="АВТО · "+names[next];}
-async function fetchModelRun(model,lat,lon){const common="precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m";const extra=common+",cape,convective_inhibition,lifted_index";const make=vars=>`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&models=${model.id}&hourly=${vars}&forecast_days=5&timezone=auto&wind_speed_unit=kmh`;let r=await fetch(make(extra));if(!r.ok)r=await fetch(make(common));if(!r.ok)throw Error(model.id+" HTTP "+r.status);const data=await r.json();if(!data.hourly?.time?.length)throw Error(model.id+" empty");return{...model,hourly:data.hourly}}
-async function fetchEnsembleRun(model,lat,lon){const url=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&models=${model.id}&hourly=precipitation&forecast_days=5&timezone=auto`;const r=await fetch(url);if(!r.ok)throw Error(model.id+" ensemble HTTP "+r.status);const data=await r.json();if(!data.hourly?.time?.length)throw Error(model.id+" ensemble empty");return{...model,hourly:data.hourly}}
-async function fetchMultiModel(){const token=++state.modelToken,lat=state.lat,lon=state.lon;state.modelLoading=true;state.modelRuns=[];state.ensembleRuns=[];updateModelPanel();const det=await Promise.allSettled(deterministicModels.map(m=>fetchModelRun(m,lat,lon)));if(token!==state.modelToken)return;state.modelRuns=det.filter(x=>x.status==="fulfilled").map(x=>x.value);const ens=await Promise.allSettled(ensembleModels.map(m=>fetchEnsembleRun(m,lat,lon)));if(token!==state.modelToken)return;state.ensembleRuns=ens.filter(x=>x.status==="fulfilled").map(x=>x.value);state.modelLoading=false;updateModelPanel();drawForecast();updatePointUI();}
-function updateModelPanel(){const c=modelConsensusAt(),e=ensembleStatsAt(),count=state.modelRuns.length;const el=id=>$(id);if(!el("modelCount"))return;el("modelCount").textContent=state.modelLoading?"ЗАГРУЗКА…":count+" / "+deterministicModels.length;el("consensusPrecip").textContent=c?fmt(c.median,2)+" мм/ч":"—";el("consensusSpread").textContent=c?fmt(c.min,2)+"–"+fmt(c.max,2)+" мм/ч":"—";el("ensembleProbability").textContent=e?Math.round(e.probability)+"% · "+e.members+" членов":(state.weather?.hourly?.precipitation_probability?.[currentHour()]!=null?Math.round(state.weather.hourly.precipitation_probability[currentHour()])+"% · best match":"—");}
-function openModelModal(){const i=currentHour(),c=modelConsensusAt(i),e=ensembleStatsAt(i),rows=state.modelRuns.map(r=>{const p=modelValue(r,"precipitation",i),cap=modelValue(r,"cape",i),cin=modelValue(r,"convective_inhibition",i),li=modelValue(r,"lifted_index",i),code=modelValue(r,"weather_code",i);return`<tr><td>${r.name}</td><td>${fmt(p,2)} mm</td><td>${fmt(cap,0)}</td><td>${fmt(cin,0)}</td><td>${fmt(li,1)}</td><td>${code??"—"}</td></tr>`}).join("");openModal("ATMOS / MODEL ENSEMBLE","Сравнение моделей и конвективной среды",`<div class="datarow"><span>Время прогноза</span><b>${state.weather?.hourly?.time?.[i]?.replace("T"," ")||"—"}</b></div><div class="datarow"><span>Медиана осадков</span><b>${c?fmt(c.median,2)+" мм/ч":"недостаточно моделей"}</b></div><div class="datarow"><span>Межмодельный диапазон min–max</span><b>${c?fmt(c.min,2)+"–"+fmt(c.max,2)+" мм/ч":"—"}</b></div><div class="datarow"><span>Согласие моделей по осадкам</span><b>${c?Math.round(c.wet)+"% моделей":"—"}</b></div><div class="datarow"><span>Вероятность ансамбля</span><b>${e?Math.round(e.probability)+"% · "+e.members+" членов":"нет данных ансамбля"}</b></div><div class="datarow"><span>Ансамблевый диапазон P10–P90</span><b>${e?fmt(e.p10,2)+"–"+fmt(e.p90,2)+" мм/ч":"—"}</b></div><table class="data-table"><thead><tr><th>МОДЕЛЬ</th><th>ОСАДКИ</th><th>CAPE</th><th>CIN</th><th>LI</th><th>WMO</th></tr></thead><tbody>${rows||'<tr><td colspan="6">Модельные прогоны загружаются или недоступны</td></tr>'}</tbody></table><p class="hint">CAPE показывает доступную энергию плавучести, CIN — подавление конвекции. Они помогают оценить потенциал гроз, но не означают, что осадки обязательно возникнут. WMO-код — производная классификация модели. Разные модели могут иметь разную сетку, физику и время обновления.</p>`)}
-async function fetchPointWeather(){
- setStatus("ЗАГРУЗКА ПРОГНОЗА");$("layerStatus").textContent="ЗАГРУЗКА";
- const current="temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m";
- const url=`https://api.open-meteo.com/v1/forecast?latitude=${state.lat.toFixed(4)}&longitude=${state.lon.toFixed(4)}&current=${current}&hourly=${hourlyVars}&daily=uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=7&timezone=auto&wind_speed_unit=kmh`;
- try{const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);state.weather=await r.json();state.index=0;fetchMultiModel();$("timeRange").max=Math.min(71,state.weather.hourly.time.length-1);$("timeRange").value=0;updatePointUI();drawForecast();drawProfile();setStatus("МОДЕЛЬ АКТИВНА");$("updateTime").textContent=new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});$("updateStamp").textContent="ОБНОВЛЕНО";$("dataStamp").textContent="OPEN‑METEO · "+new Date().toLocaleTimeString();}catch(e){setStatus("НЕТ ДАННЫХ ТОЧКИ");$("layerStatus").textContent="НЕТ СВЯЗИ";$("weatherSummary").textContent="Источник Open‑Meteo недоступен. Проверьте соединение и повторите запрос.";toast("Не удалось загрузить прогноз: "+e.message)}
+const HOURLY_FIELDS="temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,rain,showers,snowfall,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,visibility,uv_index,cape,convective_inhibition,lifted_index";
+const codes={
+ 0:["Ясно","sun"],1:["Преимущественно ясно","sunCloud"],2:["Переменная облачность","cloudSun"],3:["Пасмурно","cloud"],
+ 45:["Туман","fog"],48:["Туман","fog"],51:["Морось","drizzle"],53:["Морось","drizzle"],55:["Сильная морось","rain"],
+ 61:["Небольшой дождь","rain"],63:["Дождь","rain"],65:["Сильный дождь","rain"],71:["Слабый снег","snow"],73:["Снег","snow"],75:["Сильный снег","snow"],77:["Снежные зёрна","snow"],
+ 80:["Ливень","rain"],81:["Ливни","rain"],82:["Сильные ливни","rain"],85:["Снегопад","snow"],86:["Сильный снегопад","snow"],95:["Гроза","thunder"],96:["Гроза с градом","thunder"],99:["Сильная гроза","thunder"]
+};
+const weatherIcons={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ sunCloud:'<circle cx="16" cy="7" r="3"/><path d="M16 1v2m-6 4H8m12 0h2M4 18a4 4 0 0 1 4-4 5 5 0 0 1 9.5-1.5A3.5 3.5 0 1 1 18 19H5"/>',
+ cloudSun:'<circle cx="8" cy="7" r="3"/><path d="M8 1v2M2 7h2m8 0h2M4 17a4 4 0 0 1 4-4 5 5 0 0 1 9.5-1.5A3.5 3.5 0 1 1 18 19H5"/>',
+ cloud:'<path d="M5 18a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 1 1 2 10H5z"/>',
+ rain:'<path d="M5 15a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 1 1 2 10H5zM8 18l-1 3m6-3-1 3m6-3-1 3"/>',
+ drizzle:'<path d="M5 14a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 1 1 2 10H5zM8 18v1m5-1v1m5-1v1"/>',
+ snow:'<path d="M5 14a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 1 1 2 10H5zM8 17v5m-2-3 4 2m0-2-4 2m8-4v5m-2-3 4 2m0-2-4 2"/>',
+ fog:'<path d="M5 11a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 1 1 2 10H5zM3 16h18M5 20h14"/>',
+ thunder:'<path d="M5 14a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 1 1 2 10H5zM13 14l-3 5h4l-2 4 6-7h-4l2-2"/>'
+};
+function weatherIcon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:48px;height:48px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round">${weatherIcons[name]||weatherIcons.cloud}</svg>`}
+const code=n=>codes[n]||["Неизвестно","cloud"];
+const round=n=>n==null||!Number.isFinite(Number(n))?"—":Math.round(Number(n));
+const fmt=t=>t?new Date(t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"—";
+const day=t=>new Date(t+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"short"});
+function temp(v){if(v==null||!Number.isFinite(Number(v)))return"—";return Math.round(S.tempUnit==="fahrenheit"?v*9/5+32:v)+"°"}
+function wind(v){if(v==null||!Number.isFinite(Number(v)))return"—";return S.windUnit==="ms"?(v/3.6).toFixed(1)+" м/с":S.windUnit==="mph"?(v/1.609).toFixed(1)+" миль/ч":Math.round(v)+" км/ч"}
+function pressure(v){if(v==null||!Number.isFinite(Number(v)))return"—";return S.pressureUnit==="mmhg"?(v*.750062).toFixed(0)+" мм рт. ст.":Math.round(v)+" гПа"}
+function notify(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function current(){return S.data?.current||{}}
+function hourly(){return S.data?.hourly||{}}
+function daily(){return S.data?.daily||{}}
+function nowIndex(){
+ const h=hourly();if(!h.time?.length)return 0;
+ const i=h.time.findIndex(t=>new Date(t)>=new Date(Date.now()-3600000));
+ return Math.max(0,i<0?h.time.length-1:i)
 }
-function updatePointUI(){
- if(!state.weather)return;const c=state.weather.current||{},i=currentHour(),t=state.weather.hourly.time[i],meta=layerMeta[state.layer];let v=valueAt(state.layer);if(state.layer==="precipitation"){const q=modelPrecipAt(i);if(q!=null)v=q}if(state.layer==="precipitation_probability"){const q=ensembleStatsAt(i);if(q)v=q.probability} 
- $("tempVal").textContent=fmt(c.temperature_2m,1)+"°";$("feelsVal").textContent="Ощущается "+fmt(c.apparent_temperature,1)+"°";$("windVal").textContent=fmt(c.wind_speed_10m,0)+" км/ч";$("gustVal").textContent="Порывы "+fmt(c.wind_gusts_10m,0);$("pressureVal").textContent=fmt(c.pressure_msl,0);$("humidityVal").textContent=fmt(c.relative_humidity_2m,0)+"%";
- $("detailPlace").textContent=state.name;$("placeName").textContent=state.name.toUpperCase();$("detailCoords").textContent=state.lat.toFixed(3)+", "+state.lon.toFixed(3);$("detailTime").textContent=t?.replace("T"," ")||"—";$("timeLabel").textContent=t?new Date(t).toLocaleString("ru-RU",{weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";$("timeSub").textContent="ВРЕМЕННАЯ ШКАЛА · "+(state.weather.timezone_abbreviation||"МЕСТНОЕ ВРЕМЯ");
- $("activeParamName").textContent=meta[0];$("layerValue").textContent=fmt(v,meta[1]==="hPa"?0:1);$("layerUnit").textContent=meta[1];$("layerStatus").textContent=v==null?"НЕТ ДАННЫХ":"ДОСТУПНО";$("layerSource").textContent=state.layer==="precipitation"?"Медиана моделей · почасовые":state.layer==="precipitation_probability"?"Ансамбль · члены моделей":"Open‑Meteo · почасовые";
- $("capeVal").textContent=valueAt("cape")==null?"НЕТ ДАННЫХ":fmt(valueAt("cape"),0)+" J/kg";$("cinVal").textContent=valueAt("convective_inhibition")==null?"НЕТ ДАННЫХ":fmt(valueAt("convective_inhibition"),0)+" J/kg";$("liVal").textContent=valueAt("lifted_index")==null?"НЕТ ДАННЫХ":fmt(valueAt("lifted_index"),1)+" K";$("thunderProbVal").textContent=valueAt("thunderstorm_probability")==null?"НЕТ ДАННЫХ":fmt(valueAt("thunderstorm_probability"),0)+"%";
- $("weatherSummary").textContent=`Ветер ${fmt(c.wind_speed_10m,0)} км/ч, ${fmt(c.wind_direction_10m,0)}°. Облачность ${fmt(c.cloud_cover,0)}%. Это модельный прогноз, а не наземное наблюдение.`;
- $("elevation").textContent=state.weather.elevation!=null?Math.round(state.weather.elevation)+" м":"—";$("legendName").textContent=meta[0].toUpperCase()+" · "+meta[1];$("legendMin").textContent=meta[2];$("legendMax").textContent=meta[3];$("legendMid").textContent=fmt((meta[2]+meta[3])/2,0);$("timeRange").value=i;
- updateStorm();syncAutoEffect();updateModelPanel();drawField();drawForecast();drawProfile();
+function safeNumber(v){return v!=null&&Number.isFinite(Number(v))}
+function display(v,suffix=""){return safeNumber(v)?round(v)+suffix:"—"}
+function apiParams(lat,lon,model){
+ const p=new URLSearchParams({
+  latitude:lat,longitude:lon,timezone:"auto",forecast_days:7,
+  current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+  hourly:HOURLY_FIELDS,
+  daily:"weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,wind_speed_10m_max"
+ });
+ if(model)p.set("models",model);
+ return p.toString()
 }
-function selectPoint(lat,lon,name){state.lat=clamp(lat,-90,90);state.lon=normalizeLon(lon);state.name=name||"Selected location";point.setLatLng([state.lat,state.lon]);$("placeName").textContent=state.name.toUpperCase();fetchPointWeather()}
-async function searchPlace(q){if(!q)return;const m=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);if(m){const lat=+m[1],lon=+m[2];if(Math.abs(lat)<=90&&Math.abs(lon)<=180){map.setView([lat,lon],8);selectPoint(lat,lon,`${lat.toFixed(3)}, ${lon.toFixed(3)}`);return}}
- try{setStatus("ПОИСК МЕСТА");const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(q));if(!r.ok)throw Error("geocoder");const a=await r.json();if(!a.length)throw Error("not found");const x=a[0];map.setView([+x.lat,+x.lon],8);selectPoint(+x.lat,+x.lon,x.display_name.split(",").slice(0,2).join(","));}catch(e){toast("Не удалось найти место. Проверьте запрос.");setStatus("СИСТЕМА ГОТОВА")}}
-$("searchBtn").onclick=()=>searchPlace($("searchInput").value.trim());$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlace(e.target.value.trim())});document.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>searchPlace(b.dataset.place));
-$("locateBtn").onclick=()=>{if(!navigator.geolocation){toast("Геолокация не поддерживается");return}navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],9);selectPoint(p.coords.latitude,p.coords.longitude,"Моя позиция")},()=>toast("Геолокация недоступна или запрещена"),{enableHighAccuracy:true,timeout:12000})};
-document.querySelectorAll(".layer").forEach(b=>b.onclick=()=>{document.querySelectorAll(".layer").forEach(x=>x.classList.remove("active"));b.classList.add("active");state.layer=b.dataset.layer;if(state.weather)updatePointUI();else drawField()});
-$("refreshBtn").onclick=()=>{fetchPointWeather();scheduleGridFetch(true)};
-$("timeRange").oninput=e=>{state.index=+e.target.value;updatePointUI()};
-function stopPlayback(){state.playing=false;clearInterval(state.playTimer);$("playBtn").textContent="▶"}
-$("playBtn").onclick=()=>{if(state.playing){stopPlayback();return}if(!state.weather){toast("Сначала загрузите прогноз");return}state.playing=true;$("playBtn").textContent="Ⅱ";state.playTimer=setInterval(()=>{state.index=(state.index+1)%Math.min(72,state.weather.hourly.time.length);updatePointUI()},+$("speedSelect").value)};
-$("nowBtn").onclick=()=>{stopPlayback();state.index=0;updatePointUI()};$("speedSelect").onchange=()=>{if(state.playing){stopPlayback();$("playBtn").click()}};
-function setBase(key,btn){Object.values(bases).forEach(l=>map.removeLayer(l));bases[key].addTo(map);state.base=bases[key];document.querySelectorAll("#streetBtn,#topoBtn,#darkBtn").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
-$("streetBtn").onclick=()=>setBase("street",$("streetBtn"));$("topoBtn").onclick=()=>setBase("topo",$("topoBtn"));$("darkBtn").onclick=()=>setBase("dark",$("darkBtn"));$("layerResetBtn").onclick=()=>{setBase("street",$("streetBtn"));map.setView([state.lat,state.lon],5);state.layer="temperature_2m";document.querySelectorAll(".layer").forEach(x=>x.classList.toggle("active",x.dataset.layer===state.layer));updatePointUI()};
-$("measureBtn").onclick=()=>{state.measure=!state.measure;state.measurePts=[];$("measureBtn").classList.toggle("active",state.measure);toast(state.measure?"Нажмите две точки на карте":"Измерение отменено")};
-function bindSwitch(id,key){$(id).onclick=()=>{state[key]=!state[key];$(id).classList.toggle("on",state[key]);if(key==="wind")resetParticles();drawEffects()}}
-bindSwitch("windToggle","wind");
-$("density").oninput=e=>{$("densityText").textContent=e.target.value+"%";resetParticles()};$("particleSpeed").oninput=e=>$("particleSpeedText").textContent=e.target.value+"%";
-$("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("stratum-theme",document.body.classList.contains("dark")?"dark":"light");drawField();drawProfile()};if(localStorage.getItem("stratum-theme")==="dark")document.body.classList.add("dark");
-$("fullBtn").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
-function renderFavs(){$("favorites").innerHTML="";if(!state.favs.length){$("favorites").innerHTML='<span class="eyebrow">Нет сохранённых точек</span>';return}state.favs.forEach((f,i)=>{const b=document.createElement("button");b.className="fav";b.textContent=f.name.slice(0,20);b.onclick=()=>{map.setView([f.lat,f.lon],8);selectPoint(f.lat,f.lon,f.name)};const x=document.createElement("button");x.className="remove";x.textContent="×";x.onclick=e=>{e.stopPropagation();state.favs.splice(i,1);localStorage.setItem("stratum-favs",JSON.stringify(state.favs));renderFavs()};b.append(x);$("favorites").append(b)})}
-try{state.favs=JSON.parse(localStorage.getItem("stratum-favs")||"[]")}catch{}renderFavs();
-$("savePoint").onclick=()=>{if(state.favs.some(f=>Math.abs(f.lat-state.lat)<.001&&Math.abs(f.lon-state.lon)<.001)){toast("Точка уже в избранном");return}state.favs.push({lat:state.lat,lon:state.lon,name:state.name});localStorage.setItem("stratum-favs",JSON.stringify(state.favs));renderFavs();toast("Точка сохранена")};
-$("compareBtn").onclick=()=>openCompare();
-$("mobileLayers").onclick=()=>$("leftPanel").classList.toggle("open");$("mobileStorm").onclick=()=>openStormModal();$("mobileDetails").onclick=()=>openDataModal();
-document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-function setMode(mode){state.mode=mode;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));if(mode==="satellite"){stopPlayback();loadSatellite()}else if(mode==="radar"){stopPlayback();loadRadar()}else if(mode==="storm"){stopPlayback();openStormModal()}else{clearInterval(state.radarTimer);removeRemoteOverlays();$("dataStamp").textContent="OPEN‑METEO · СЕТКА";}}
-function removeRemoteOverlays(){if(state.satelliteLayer&&map.hasLayer(state.satelliteLayer))map.removeLayer(state.satelliteLayer);if(state.radarLayer&&map.hasLayer(state.radarLayer))map.removeLayer(state.radarLayer)}
-const satProducts=[["VIIRS true color","VIIRS_SNPP_CorrectedReflectance_TrueColor"],["MODIS Terra true color","MODIS_Terra_CorrectedReflectance_TrueColor"],["MODIS Aqua true color","MODIS_Aqua_CorrectedReflectance_TrueColor"],["VIIRS false color","VIIRS_SNPP_CorrectedReflectance_BandsM11-I2-I1"]];
-function satDate(){const d=new Date();d.setUTCDate(d.getUTCDate()-state.satOffset);return d.toISOString().slice(0,10)}
-function loadSatellite(){removeRemoteOverlays();const date=satDate();if(state.satelliteLayer)map.removeLayer(state.satelliteLayer);state.satelliteLayer=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${state.satelliteProduct}/default/${date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`,{maxZoom:9,opacity:.94,attribution:'NASA GIBS · EOSDIS'});state.satelliteLayer.addTo(map);$("dataStamp").textContent="NASA GIBS · "+date;openSatelliteModal()}
-function openSatelliteModal(){openModal("СПУТНИК / ПРОДУКТ","Спутниковые продукты",`<p style="font-size:10px;color:var(--muted);line-height:1.5">NASA GIBS предоставляет настоящие спутниковые изображения. Это ежедневные композиты наблюдений, не потоковая видеосъёмка. Выбранная дата: <b>${satDate()}</b>.</p><div class="productselect">${satProducts.map(([n,v])=>`<button data-sat="${v}" class="${state.satelliteProduct===v?"active":""}">${n}</button>`).join("")}</div><div style="margin-top:14px;font-size:10px">Архивная дата <b>${state.satOffset} дн. назад</b></div><input id="satDateRange" class="range" type="range" min="1" max="7" value="${state.satOffset}" style="width:100%;margin-top:9px"><div style="display:flex;justify-content:space-between;margin-top:12px"><span class="eyebrow">SOURCE: NASA GIBS / VIIRS & MODIS</span><button class="primary" id="applySat">ПРИМЕНИТЬ</button></div>`);document.querySelectorAll("[data-sat]").forEach(b=>b.onclick=()=>{state.satelliteProduct=b.dataset.sat;document.querySelectorAll("[data-sat]").forEach(x=>x.classList.toggle("active",x===b))});$("satDateRange").oninput=e=>{state.satOffset=+e.target.value};$("applySat").onclick=()=>{closeModal();loadSatellite();}}
-async function loadRadar(){removeRemoteOverlays();clearInterval(state.radarTimer);$("dataStamp").textContent="RAINVIEWER · REQUESTING";try{const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();state.radarFrames=d.radar?.past||[];if(!state.radarFrames.length)throw Error("No past frames");state.radarIndex=state.radarFrames.length-1;showRadarFrame();openRadarModal()}catch(e){$("dataStamp").textContent="RADAR · NO DATA";toast("RainViewer недоступен: "+e.message)}}
-function showRadarFrame(){if(!state.radarFrames.length)return;const f=state.radarFrames[state.radarIndex];if(state.radarLayer)map.removeLayer(state.radarLayer);state.radarLayer=L.tileLayer(`https://tilecache.rainviewer.com${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{maxZoom:7,opacity:.8,attribution:'Radar © <a href="https://www.rainviewer.com/">RainViewer</a>'});state.radarLayer.addTo(map);$("dataStamp").textContent="RAINVIEWER · "+new Date(f.time*1000).toLocaleTimeString("ru-RU");}
-function openRadarModal(){openModal("РАДАР / АРХИВ","Радиолокационная последовательность",`<p style="font-size:10px;color:var(--muted);line-height:1.5">RainViewer предоставляет прошлые радиолокационные тайлы с шагом около 10 минут. Бесплатный публичный API не предоставляет будущий nowcast; доступность композитов и регионов зависит от источников.</p><div style="font:10px var(--mono);margin:10px 0" id="radarFrameLabel">КАДР</div><input id="radarRange" type="range" min="0" max="${state.radarFrames.length-1}" value="${state.radarIndex}" class="range" style="width:100%"><div style="display:flex;gap:6px;margin-top:12px"><button class="primary" id="radarPlay">▶ ПУСК</button><button class="chip" id="radarPrev">← НАЗАД</button><button class="chip" id="radarNext">ВПЕРЁД →</button></div><div class="hint">Продукты SRV, ZDR, KDP, CC и радиальная скорость здесь не отображаются: API предоставляет только композитную радиолокационную мозаику.</div>`);const sync=()=>{$("radarRange").value=state.radarIndex;$("radarFrameLabel").textContent=new Date(state.radarFrames[state.radarIndex].time*1000).toLocaleString("ru-RU")};$("radarRange").oninput=e=>{state.radarIndex=+e.target.value;showRadarFrame();sync()};$("radarPrev").onclick=()=>{state.radarIndex=clamp(state.radarIndex-1,0,state.radarFrames.length-1);showRadarFrame();sync()};$("radarNext").onclick=()=>{state.radarIndex=clamp(state.radarIndex+1,0,state.radarFrames.length-1);showRadarFrame();sync()};$("radarPlay").onclick=()=>{if(state.radarTimer){clearInterval(state.radarTimer);state.radarTimer=null;$("radarPlay").textContent="▶ ПУСК"}else{state.radarTimer=setInterval(()=>{state.radarIndex=(state.radarIndex+1)%state.radarFrames.length;showRadarFrame();sync()},650);$("radarPlay").textContent="Ⅱ ПАУЗА"}};sync()}
-function openModal(eyebrow,title,body){$("modalEyebrow").textContent=eyebrow;$("modalTitle").textContent=title;$("modalBody").innerHTML=body;$("modalBack").classList.remove("hidden")}
-function closeModal(){clearInterval(state.radarTimer);state.radarTimer=null;$("modalBack").classList.add("hidden")}
-$("modalClose").onclick=closeModal;$("modalBack").onclick=e=>{if(e.target===$("modalBack"))closeModal()};
-$("settingsBtn").onclick=()=>openModal("ATMOS / НАСТРОЙКИ","Настройки платформы",`<div class="modalgrid"><div><div class="eyebrow">ВИЗУАЛИЗАЦИЯ</div><p style="font-size:10px">Интенсивность частиц</p><input class="range" id="modalDensity" type="range" min="10" max="100" value="${$("density").value}" style="width:100%"><p style="font-size:10px">Скорость анимации</p><input class="range" id="modalSpeed" type="range" min="10" max="100" value="${$("particleSpeed").value}" style="width:100%"></div><div><div class="eyebrow">СИСТЕМА</div><p style="font-size:10px;line-height:1.6">Данные: Open‑Meteo, NASA GIBS, RainViewer, OpenStreetMap. Настройки темы и избранное сохраняются локально в браузере.</p><button class="chip" id="clearFavs">Очистить избранное</button></div></div>`);$("modalDensity").oninput=e=>{$("density").value=e.target.value;$("density").dispatchEvent(new Event("input"))};$("modalSpeed").oninput=e=>{$("particleSpeed").value=e.target.value;$("particleSpeed").dispatchEvent(new Event("input"))};$("clearFavs").onclick=()=>{state.favs=[];localStorage.removeItem("stratum-favs");renderFavs();toast("Избранное очищено")};
-function openCompare(){openModal("ПРОСТРАНСТВЕННОЕ СРАВНЕНИЕ","Сравнение двух мест",`<p style="font-size:10px;color:var(--muted)">Текущая точка: <b>${state.name}</b>. Введите второе место или координаты.</p><div class="searchrow"><input id="compareSearch" placeholder="Например, Moscow или 55.75, 37.61"><button class="primary" id="compareGo">COMPARE</button></div><div id="compareResult" style="margin-top:12px;font-size:10px"></div>`);$("compareGo").onclick=async()=>{const q=$("compareSearch").value.trim();if(!q)return;let lat,lon,name=q;const m=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);if(m){lat=+m[1];lon=+m[2]}else{try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(q));const d=await r.json();if(!d.length)throw 0;lat=+d[0].lat;lon=+d[0].lon;name=d[0].display_name.split(",").slice(0,2).join(",")}catch{$("compareResult").textContent="Не удалось найти второе место";return}}try{const url=`https://api.open-meteo.com/v1/forecast?latitude=${state.lat},${lat}&longitude=${state.lon},${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,pressure_msl,precipitation&timezone=auto`;const r=await fetch(url);const d=await r.json();const arr=Array.isArray(d)?d:[d];const a=arr[0]?.current,b=arr[1]?.current;if(!a||!b)throw 0;$("compareResult").innerHTML=`<table class="data-table"><thead><tr><th>PARAMETER</th><th>${state.name}</th><th>${name}</th></tr></thead><tbody>${[["Температура","temperature_2m","°C"],["Влажность","relative_humidity_2m","%"],["Ветер","wind_speed_10m","km/h"],["Давление","pressure_msl","hPa"],["Осадки","precipitation","mm"]].map(([n,k,u])=>`<tr><td>${n}</td><td>${fmt(a[k],1)} ${u}</td><td>${fmt(b[k],1)} ${u}</td></tr>`).join("")}</tbody></table>`}catch{$("compareResult").textContent="Сравнительный запрос не удался"}}}
-function openStormModal(){const p=state.profile||{};openModal("ШТОРМ-ЛАБ / КОНВЕКТИВНАЯ СРЕДА","Профессиональная диагностика конвекции",`<div class="modalgrid"><div><div class="eyebrow">ТЕРМОДИНАМИКА</div><div class="datarow"><span>Энергия конвекции (CAPE)</span><b>${fmt(valueAt("cape"),0)} J/kg</b></div><div class="datarow"><span>Подавление конвекции (CIN)</span><b>${fmt(valueAt("convective_inhibition"),0)} J/kg</b></div><div class="datarow"><span>Индекс подъёма (LI)</span><b>${fmt(valueAt("lifted_index"),1)} K</b></div><div class="datarow"><span>LCL</span><b>${$("lclVal").textContent}</b></div><div class="datarow"><span>Энергия нисходящего потока (DCAPE)</span><b>NOT AVAILABLE</b></div></div><div><div class="eyebrow">КИНЕМАТИКА</div><div class="datarow"><span>SRH 0–1 km</span><b>${$("srhVal").textContent.split("/")[0]}</b></div><div class="datarow"><span>SRH 0–3 km</span><b>${$("srhVal").textContent.split("/")[1]||"—"}</b></div><div class="datarow"><span>Сдвиг 0–6 км</span><b>${$("shearVal").textContent}</b></div><div class="datarow"><span>Комплексные индексы SCP / STP</span><b>${$("compositeVal").textContent}</b></div></div></div><p class="hint">Параметры, рассчитанные из давления и приближённых высот стандартной атмосферы, имеют оценочный характер. Для оперативных предупреждений используй официальные метеослужбы и радарные данные. Это не система предупреждения населения.</p><canvas id="stormProfileModal" class="profile" width="600" height="300"></canvas>`);const c=$("stormProfileModal");if(c){const x=c.getContext("2d");x.drawImage($("profileCanvas"),0,0,c.width,c.height)}}
-function openDataModal(){openModal("ТОЧКА / ДАННЫЕ","Данные выбранной точки",`<div class="metricgrid"><div class="metric"><label>TEMPERATURE</label><strong>${fmt(currentVal("temperature_2m"),1)}°</strong></div><div class="metric"><label>WIND</label><strong>${fmt(currentVal("wind_speed_10m"),0)}</strong><small>km/h</small></div><div class="metric"><label>PRESSURE</label><strong>${fmt(currentVal("pressure_msl"),0)}</strong><small>hPa</small></div><div class="metric"><label>HUMIDITY</label><strong>${fmt(currentVal("relative_humidity_2m"),0)}%</strong></div></div><p style="font-size:10px;margin-top:12px">Источник: Open‑Meteo forecast API. Координаты: ${state.lat.toFixed(4)}, ${state.lon.toFixed(4)}.</p>`)}
-// Grid fetch: real multi-location forecast samples over the visible map extent.
-function scheduleGridFetch(force=false){clearTimeout(state.gridTimer);state.gridTimer=setTimeout(()=>fetchGrid(force),650)}
-async function fetchGrid(force=false){
- const b=map.getBounds(),z=map.getZoom(),sw=b.getSouthWest(),ne=b.getNorthEast();let south=clamp(sw.lat,-78,78),north=clamp(ne.lat,-78,78);if(north-south<.5){south-=.5;north+=.5}
- let west=sw.lng,east=ne.lng;if(east-west>350){west=-170;east=170}const key=[south.toFixed(1),north.toFixed(1),west.toFixed(1),east.toFixed(1),z].join("|");if(!force&&key===gridBoundsKey&&state.grid.length)return;gridBoundsKey=key;const token=++state.gridToken;
- const n=clamp(z<4?5:z<7?5:6,4,6),lats=[],lons=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){lats.push(south+(north-south)*(y+.5)/n);lons.push(normalizeLon(west+(east-west)*(x+.5)/n))}
- setStatus("ЗАГРУЗКА ПРОСТРАНСТВЕННОЙ СЕТКИ");$("dataStamp").textContent="OPEN‑METEO · GRID FETCH";
- try{const baseUrl=`https://api.open-meteo.com/v1/forecast?latitude=${lats.join(",")}&longitude=${lons.join(",")}&hourly=${gridVars}&forecast_hours=72&timezone=UTC&wind_speed_unit=kmh`;const r=await fetch(baseUrl);if(!r.ok)throw Error("HTTP "+r.status);let d=await r.json();if(token!==state.gridToken)return;if(!Array.isArray(d))d=[d];state.grid=d.map((o,i)=>({lat:lats[i],lon:lons[i],h:o.hourly||{},current:o.current||{},models:[]}));drawField();resetParticles();
-  const modelGridIds=["ecmwf_ifs025","gfs_seamless","icon_seamless","meteofrance_seamless"];
-  const modelGrid=await Promise.allSettled(modelGridIds.map(async id=>{const u=`https://api.open-meteo.com/v1/forecast?latitude=${lats.join(",")}&longitude=${lons.join(",")}&models=${id}&hourly=precipitation&forecast_hours=72&timezone=UTC`;const rr=await fetch(u);if(!rr.ok)throw Error(id);let dd=await rr.json();return{id,data:Array.isArray(dd)?dd:[dd]}}));
-  if(token!==state.gridToken)return;for(const result of modelGrid){if(result.status!=="fulfilled")continue;const item=result.value;item.data.forEach((o,i)=>{if(state.grid[i]&&o.hourly?.precipitation)state.grid[i].models.push({id:item.id,h:o.hourly})})}
-  $("dataStamp").textContent=`MULTI-MODEL GRID · ${state.grid.length} ТОЧЕК · ${modelGrid.filter(x=>x.status==="fulfilled").length} МОДЕЛИ`;setStatus("МОДЕЛЬ АКТИВНА");drawField();}catch(e){if(token!==state.gridToken)return;state.grid=[];$("dataStamp").textContent="GRID · SOURCE UNAVAILABLE";setStatus("СЕТКА НЕДОСТУПНА");drawField();toast("Пространственная модель временно недоступна")}
+async function fetchModel(lat,lon,model){
+ const response=await fetch("https://api.open-meteo.com/v1/forecast?"+apiParams(lat,lon,model),{cache:"no-store"});
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const data=await response.json();
+ if(!data.hourly?.time?.length)throw Error("Пустой ответ");
+ return data
 }
-function interp(lat,lon,key,idx=0){if(!state.grid.length)return null;let sum=0,ws=0;const localTarget=state.weather?.hourly?.time?.[idx],offset=state.weather?.utc_offset_seconds||0,target=localTarget?new Date(Date.parse(localTarget+"Z")-offset*1000).toISOString().slice(0,16):null;const arr=state.grid.map(g=>{const a=g.h||{},j=nearestTimeIndex(a.time,target);let v=j>=0?(a[key]?.[j]??null):null;if(key==="precipitation"&&g.models?.length){const mv=g.models.map(m=>{const k=nearestTimeIndex(m.h?.time,target);return k>=0?m.h.precipitation?.[k]:null}).filter(Number.isFinite);if(mv.length>=2)v=quantile(mv,.5)}if(key==="visibility"&&v!=null)v=v/1000;let dx=(g.lon-lon)*Math.cos(lat*Math.PI/180),dy=g.lat-lat;return{v,d:dx*dx+dy*dy}}).filter(x=>x.v!=null);if(!arr.length)return null;arr.sort((a,b)=>a.d-b.d);if(arr[0].d<1e-8)return arr[0].v;for(const q of arr.slice(0,4)){const w=1/Math.max(q.d,.0001);sum+=q.v*w;ws+=w}return sum/ws}
-function colorFor(key,v){const m=layerMeta[key];if(v==null||!m)return[0,0,0,0];let t=clamp((v-m[2])/(m[3]-m[2]),0,1),stops;
- if(key.includes("wind"))stops=[[35,82,177],[45,162,200],[89,190,142],[232,205,72],[222,91,65]];
- else if(key.includes("cloud")||key.includes("humidity")||key.includes("probability"))stops=[[235,244,246],[125,194,197],[47,128,157],[42,72,119]];
- else if(key==="pressure_msl")stops=[[71,106,184],[83,170,191],[227,218,156],[212,125,85],[165,67,81]];
- else if(key==="cape")stops=[[235,239,237],[237,205,91],[231,127,65],[190,54,78],[111,38,95]];
- else if(key==="convective_inhibition")stops=[[60,91,150],[75,153,190],[174,203,160],[235,215,119]];
- else if(key==="precipitation"||key==="snowfall")stops=[[235,244,246],[91,179,213],[60,117,205],[105,76,180],[190,63,128]];
- else stops=[[56,82,176],[52,159,204],[86,190,143],[226,204,76],[231,120,56],[186,55,72]];
- const f=t*(stops.length-1),i=Math.floor(f),a=stops[i],b=stops[Math.min(i+1,stops.length-1)],u=f-i;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,1]}
-function drawField(){const r=$("mapWrap").getBoundingClientRect();if(!r.width||!r.height)return;dpr=Math.min(devicePixelRatio||1,1.5);for(const c of [field,particles]){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);c.style.width=r.width+"px";c.style.height=r.height+"px";c.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}fctx.clearRect(0,0,r.width,r.height);if(!state.grid.length||!layerMeta[state.layer])return;
- const step=18;for(let y=0;y<r.height;y+=step)for(let x=0;x<r.width;x+=step){const ll=map.containerPointToLatLng([x+step/2,y+step/2]),v=interp(ll.lat,normalizeLon(ll.lng),state.layer,0);if(v==null)continue;const c=colorFor(state.layer,v);fctx.fillStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},.36)`;fctx.fillRect(x,y,step+1,step+1)}
-}
-function resizeCanvases(){drawField();resetParticles();resetEffectParticles()}
-new ResizeObserver(resizeCanvases).observe($("mapWrap"));window.addEventListener("resize",resizeCanvases);
-function vectorAt(x,y){const ll=map.containerPointToLatLng([x,y]),spd=interp(ll.lat,normalizeLon(ll.lng),"wind_speed_10m",0),dir=interp(ll.lat,normalizeLon(ll.lng),"wind_direction_10m",0);if(spd==null||dir==null)return{x:0,y:0,s:0};const rad=(dir+180)*Math.PI/180;return{x:Math.sin(rad),y:-Math.cos(rad),s:spd}}
-let particlesList=[];
-function resetParticles(){const w=$("mapWrap").clientWidth,h=$("mapWrap").clientHeight,n=Math.round(230*(+$("density").value/60)*(innerWidth<700?.5:1));particlesList=Array.from({length:clamp(n,40,800)},()=>({x:Math.random()*w,y:Math.random()*h,age:Math.random()*100,life:80+Math.random()*120,tail:[]}))}
-function drawEffects(){/* effect state consumed in animation loop */}
-function drawLightning(w,h){pctx.save();pctx.fillStyle="rgba(226,240,255,.18)";pctx.fillRect(0,0,w,h);let x=w*(.18+Math.random()*.64),y=0;pctx.strokeStyle="rgba(236,246,255,.96)";pctx.lineWidth=2.2;pctx.shadowColor="#c5e5ff";pctx.shadowBlur=18;pctx.beginPath();pctx.moveTo(x,y);while(y<h*.68){x+=(Math.random()-.5)*w*.12;y+=h*(.06+Math.random()*.11);pctx.lineTo(x,y)}pctx.stroke();pctx.restore()}
-function drawWeatherEffect(ts,dt,w,h){const type=state.effectType==="auto"?state.autoEffectType:state.effectType;if(type==="none")return;const intensity=(state.effectType==="auto"?state.autoEffectIntensity:state.effectIntensity)/100,size=.55+state.effectSize/100*1.35,forecastWind=state.weather?.hourly?.wind_speed_10m?.[currentHour()]??state.weather?.current?.wind_speed_10m??0,wind=state.effectType==="auto"?clamp(forecastWind/55,0,1):state.effectWind/100,ps=state.effectParticles;
- if(type==="fog"){for(const p of ps){p.x+=(.12+p.drift*.15)*dt*(.4+wind);if(p.x>w+180)p.x=-180;const radius=(90+p.z*145)*size,g=pctx.createRadialGradient(p.x,p.y,2,p.x,p.y,radius);g.addColorStop(0,`rgba(220,232,238,${.025+intensity*.055})`);g.addColorStop(1,"rgba(220,232,238,0)");pctx.fillStyle=g;pctx.fillRect(p.x-radius,p.y-radius,radius*2,radius*2)}return}
- const fall=(type==="snow"||type==="blizzard"?1.1:type==="hail"?3.8:type==="drizzle"?2.3:type==="heavyRain"?7.2:5.2)*(.35+intensity)*size;
- for(let i=0;i<ps.length;i++){const p=ps[i];p.y+=fall*p.z*dt*(type==="snow"||type==="blizzard"?.65:1);p.x+=(wind*1.9+p.drift+(type==="snow"||type==="blizzard"?Math.sin(ts*.0015+p.phase)*.75:1.15))*dt*(type==="hail"?1.5:1);if(p.y>h+20){p.y=-15;p.x=Math.random()*w}if(p.x>w+15)p.x=-15;if(p.x<-15)p.x=w+15;
-  if(type==="rain"||type==="heavyRain"||type==="drizzle"||type==="thunder"||type==="sleet"){const len=(type==="drizzle"?4.5:7+fall*2.5)*size,tilt=(wind*5+Math.max(0,wind-0.35)*8);const g=pctx.createLinearGradient(p.x,p.y,p.x-tilt,p.y+len);g.addColorStop(0,"rgba(218,244,255,.05)");g.addColorStop(.35,type==="thunder"?"rgba(188,220,246,.88)":"rgba(75,153,190,.78)");g.addColorStop(1,"rgba(75,153,190,.08)");pctx.strokeStyle=g;pctx.lineWidth=Math.max(.65,(type==="heavyRain"?1.55:type==="drizzle"?.65:type==="sleet"?1.5:1.05)*size);pctx.lineCap="round";pctx.beginPath();pctx.moveTo(p.x,p.y);pctx.lineTo(p.x-tilt,p.y+len);pctx.stroke()}
-  if(type==="snow"||type==="blizzard"||type==="sleet"){const r=(1.3+p.z*1.6)*size;pctx.save();pctx.translate(p.x,p.y);pctx.rotate(p.phase+ts*.00015);pctx.strokeStyle=`rgba(255,255,255,${.55+intensity*.4})`;pctx.lineWidth=Math.max(.65,r*.24);pctx.lineCap="round";for(let a=0;a<6;a++){pctx.rotate(Math.PI/3);pctx.beginPath();pctx.moveTo(0,-r*1.45);pctx.lineTo(0,r*1.45);pctx.moveTo(0,-r*1.05);pctx.lineTo(-r*.38,-r*.68);pctx.moveTo(0,-r*1.05);pctx.lineTo(r*.38,-r*.68);pctx.stroke()}pctx.restore();if(type==="blizzard"&&i%3===0){pctx.strokeStyle='rgba(255,255,255,.34)';pctx.lineWidth=.8;pctx.beginPath();pctx.moveTo(p.x-4*r,p.y);pctx.lineTo(p.x+4*r,p.y);pctx.stroke()}}
-  if(type==="hail"){const r=(1.45+p.z*1.7)*size,g=pctx.createRadialGradient(p.x-r*.35,p.y-r*.4,.2,p.x,p.y,r*1.25);g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.38,"rgba(221,240,250,.92)");g.addColorStop(1,"rgba(105,151,177,.56)");pctx.fillStyle=g;pctx.beginPath();pctx.arc(p.x,p.y,r,0,Math.PI*2);pctx.fill();pctx.strokeStyle="rgba(255,255,255,.7)";pctx.lineWidth=.6;pctx.stroke()}
+async function load(lat=S.lat,lon=S.lon,name=S.city){
+ const requestId=++S.requestSequence;
+ S.lat=lat;S.lon=lon;S.city=name;
+ $("city").textContent=name;$("apiStatus").textContent="● Загрузка";$("apiStatus").style.color="#e3bd78";
+ $("modelUpdated").textContent="Загружаем модели…";
+ const mainPromise=fetchModel(lat,lon,"best_match");
+ const modelPromises=MODEL_LIST.map(async model=>{
+  try{return [model.id,{ok:true,data:await fetchModel(lat,lon,model.id),name:model.name}]}
+  catch(error){return [model.id,{ok:false,error:error.message,name:model.name}]}
+ });
+ try{
+  const [main,models]=await Promise.all([mainPromise,Promise.all(modelPromises)]);
+  if(requestId!==S.requestSequence)return false;
+  S.data=main;S.models=Object.fromEntries(models);
+  render();
+  $("apiStatus").textContent="● Онлайн";$("apiStatus").style.color="var(--green)";
+  $("lastUpdate").textContent=fmt(new Date().toISOString());
+  $("modelUpdated").textContent="Обновлено "+fmt(new Date().toISOString());
+  updateModelComparison();
+  updateHourSelectors();
+  updateWeatherEffect();
+  return true;
+ }catch(error){
+  if(requestId!==S.requestSequence)return false;
+  $("apiStatus").textContent="● Нет связи";$("apiStatus").style.color="var(--red)";
+  $("modelUpdated").textContent="Модели не загружены";
+  notify("Не удалось получить основной прогноз. Проверь интернет.");
+  console.error(error);return false
  }
- if(type==="thunder"&&Math.random()<.0012+intensity*.004)drawLightning(w,h)
 }
-function animate(ts=0){if(ts-lastFrame<28){raf=requestAnimationFrame(animate);return}const dt=Math.min(2,(ts-lastFrame)/32||1);lastFrame=ts;const w=$("mapWrap").clientWidth,h=$("mapWrap").clientHeight;pctx.clearRect(0,0,w,h);
- if(state.wind&&state.grid.length){const speed=+$('particleSpeed').value/50;pctx.lineWidth=1;for(const p of particlesList){const v=vectorAt(p.x,p.y);if(!v.s)continue;const oldx=p.x,oldy=p.y,move=(.25+v.s/28)*speed*dt;p.x+=v.x*move;p.y+=v.y*move;p.age+=dt;pctx.strokeStyle=`rgba(11,119,139,${Math.max(.05,.46-p.age/p.life*.4)})`;pctx.beginPath();pctx.moveTo(oldx,oldy);pctx.lineTo(p.x,p.y);pctx.stroke();if(p.x<0||p.x>w||p.y<0||p.y>h||p.age>p.life){p.x=Math.random()*w;p.y=Math.random()*h;p.age=0}}}
- drawWeatherEffect(ts,dt,w,h);raf=requestAnimationFrame(animate)}
-function drawForecast(){const c=$("forecastChart");if(!c||!state.weather)return;const x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);const arr=state.weather.hourly.temperature_2m?.slice(0,72)||[],pr=Array.from({length:Math.min(72,arr.length)},(_,i)=>modelPrecipAt(i)??state.weather.hourly.precipitation?.[i]??0);if(!arr.length)return;const min=Math.min(...arr.filter(Number.isFinite))-2,max=Math.max(...arr.filter(Number.isFinite))+2;x.strokeStyle=getComputedStyle(document.body).getPropertyValue("--line");x.lineWidth=1;for(let i=1;i<5;i++){x.beginPath();x.moveTo(28,i*h/5);x.lineTo(w-10,i*h/5);x.stroke()}x.fillStyle="#4a9eb0";x.globalAlpha=.22;x.beginPath();pr.forEach((v,i)=>{const px=28+i*(w-42)/(arr.length-1),py=h-18-(v/Math.max(1,...pr))*42;if(i===0)x.moveTo(px,h-18);x.lineTo(px,py)});x.lineTo(w-14,h-18);x.closePath();x.fill();x.globalAlpha=1;x.strokeStyle="#087f8c";x.lineWidth=2;x.beginPath();arr.forEach((v,i)=>{const px=28+i*(w-42)/(arr.length-1),py=h-18-(v-min)/(max-min||1)*(h-42);if(i===0)x.moveTo(px,py);else x.lineTo(px,py)});x.stroke();const i=currentHour(),cx=28+i*(w-42)/(arr.length-1);x.strokeStyle="#d18a43";x.setLineDash([4,3]);x.beginPath();x.moveTo(cx,12);x.lineTo(cx,h-16);x.stroke();x.setLineDash([]);x.fillStyle=getComputedStyle(document.body).getPropertyValue("--muted");x.font="11px monospace";x.fillText(max.toFixed(0)+"°",4,15);x.fillText(min.toFixed(0)+"°",4,h-8)}
-function profileAt(key,level){const a=state.weather?.hourly?.[`${key}_${level}hPa`];return a?.[currentHour()]??null}
-function getProfile(){return pressureLevels.map((p,i)=>({p,z:levelHeights[i],t:profileAt("temperature",p),td:profileAt("dew_point",p),ws:profileAt("wind_speed",p),wd:profileAt("wind_direction",p)})).filter(x=>x.t!=null)}
-function drawProfile(){const c=$("profileCanvas"),x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);const data=getProfile();state.profile=data;x.strokeStyle=getComputedStyle(document.body).getPropertyValue("--line");x.lineWidth=1;for(let i=1;i<6;i++){x.beginPath();x.moveTo(35,i*h/6);x.lineTo(w-12,i*h/6);x.stroke()}if(state.profileMode==="hodo"){drawHodo(x,w,h,data);$("profileStatus").textContent=data.length>=4?"Ветровой профиль Open‑Meteo · давление и приближённые высоты":"Недостаточно уровней ветра для hodograph";return}
- const pmin=100,pmax=1050;function yy(p){return 12+(Math.log(pmax)-Math.log(p))/(Math.log(pmax)-Math.log(pmin))*(h-30)}function xx(t,p){return 45+(t+45)*4.2+(1000-p)*.014}
- for(let p=1000;p>=100;p-=100){const y=yy(p);x.fillStyle=getComputedStyle(document.body).getPropertyValue("--muted");x.font="10px monospace";x.fillText(p+"",4,y+3)}
- if(data.length){for(const [key,color] of [["t","#d65f4c"],["td","#258d9a"]]){x.strokeStyle=color;x.lineWidth=2;x.beginPath();let started=false;data.forEach(q=>{const v=q[key];if(v==null)return;const X=xx(v,q.p),Y=yy(q.p);if(!started){x.moveTo(X,Y);started=true}else x.lineTo(X,Y)});x.stroke()}}
- $("profileStatus").textContent=data.length>=4?"Температура и точка росы по модельным изобарическим уровням.":"Вертикальный профиль частично недоступен для этого срока или точки."}
-function drawHodo(x,w,h,data){const cx=w*.48,cy=h*.54,scale=2.2;x.strokeStyle=getComputedStyle(document.body).getPropertyValue("--line");for(let r=25;r<=110;r+=25){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke()}x.beginPath();x.moveTo(cx-125,cy);x.lineTo(cx+125,cy);x.moveTo(cx,cy-125);x.lineTo(cx,cy+125);x.stroke();x.fillStyle=getComputedStyle(document.body).getPropertyValue("--muted");x.font="10px monospace";x.fillText("КОМПОНЕНТЫ ВЕТРА U / V · м/с",12,15);const pts=data.filter(q=>q.ws!=null&&q.wd!=null).map(q=>({u:-q.ws/3.6*Math.sin(q.wd*Math.PI/180),v:-q.ws/3.6*Math.cos(q.wd*Math.PI/180),z:q.z}));if(pts.length<2)return;x.strokeStyle="#168b9a";x.lineWidth=2;x.beginPath();pts.forEach((p,i)=>{const X=cx+p.u*scale,Y=cy-p.v*scale;if(i===0)x.moveTo(X,Y);else x.lineTo(X,Y)});x.stroke();pts.forEach((p,i)=>{x.fillStyle=i<2?"#d18a43":"#168b9a";x.beginPath();x.arc(cx+p.u*scale,cy-p.v*scale,4,0,Math.PI*2);x.fill()})}
-function windComponents(q){if(q.ws==null||q.wd==null)return null;const d=q.wd*Math.PI/180,s=q.ws/3.6;return{u:-s*Math.sin(d),v:-s*Math.cos(d),z:q.z}}
-function interpWind(pts,z){if(!pts.length)return null;const a=pts.slice().sort((x,y)=>x.z-y.z);if(z<=a[0].z)return a[0];if(z>=a[a.length-1].z)return a[a.length-1];for(let i=0;i<a.length-1;i++)if(z>=a[i].z&&z<=a[i+1].z){const t=(z-a[i].z)/(a[i+1].z-a[i].z);return{u:a[i].u+(a[i+1].u-a[i].u)*t,v:a[i].v+(a[i+1].v-a[i].v)*t,z}}}
-function stormMotion(pts){const a=interpWind(pts,0),b=interpWind(pts,6000);if(!a||!b)return null;const mean={u:(a.u+b.u)/2,v:(a.v+b.v)/2},du=b.u-a.u,dv=b.v-a.v,n=Math.hypot(du,dv)||1;return{u:mean.u+7.5*dv/n,v:mean.v-7.5*du/n}}
-function srh(pts,top,storm){let s=0;const steps=30;for(let i=0;i<steps;i++){const z1=top*i/steps,z2=top*(i+1)/steps,a=interpWind(pts,z1),b=interpWind(pts,z2);if(!a||!b)continue;const ar={u:a.u-storm.u,v:a.v-storm.v},br={u:b.u-storm.u,v:b.v-storm.v};s+=ar.v*br.u-ar.u*br.v}return s}
-function updateStorm(){const data=getProfile(),pts=data.map(windComponents).filter(Boolean),storm=stormMotion(pts),t=valueAt("temperature_2m"),td=valueAt("dew_point_2m"),cape=valueAt("cape"),cin=valueAt("convective_inhibition"),shear0=interpWind(pts,0),shear6=interpWind(pts,6000);let lcl=null;if(t!=null&&td!=null){const tl=1/(1/(td-56)+Math.log((t+273.15)/(td+273.15))/800)+56;lcl=Math.max(0,(t-tl)*125)}$("lclVal").textContent=lcl==null?"—":Math.round(lcl)+" m AGL";let s1=null,s3=null;if(storm){s1=srh(pts,1000,storm);s3=srh(pts,3000,storm)}$("srhVal").textContent=s1==null?"—":`${Math.round(s1)} / ${Math.round(s3)} m²/s²`;let shear=null;if(shear0&&shear6)shear=Math.hypot(shear6.u-shear0.u,shear6.v-shear0.v)*1.94384;$("shearVal").textContent=shear==null?"—":shear.toFixed(0)+" kt";let scp=null,stp=null;if(shear!=null&&s3!=null&&cape!=null)scp=(cape/1000)*(s3/50)*(shear/20);if(shear!=null&&s1!=null&&cape!=null&&lcl!=null)stp=(cape/1500)*clamp((2000-lcl)/1000,0,1.5)*(s1/150)*(shear/20)*(cin!=null&&cin<-200?.5:1);$("compositeVal").textContent=scp==null?"—":`${scp.toFixed(1)} / ${stp?.toFixed(1)??"—"}`;$("dcapeVal").textContent="НЕ РАССЧИТАНО"}
-document.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{state.profileMode=b.dataset.profile;document.querySelectorAll("[data-profile]").forEach(x=>x.classList.toggle("active",x===b));drawProfile()});
-$("mobileStorm").onclick=openStormModal;
-$("effectType").value="auto";$("modelCompareBtn").onclick=openModelModal;$("mobileModels").onclick=openModelModal;fetchPointWeather();fetchGrid(true);resetParticles();resetEffectParticles();raf=requestAnimationFrame(animate);
+function render(){
+ const c=current(),h=hourly(),d=daily(),i=nowIndex(),w=code(c.weather_code);
+ $("temp").textContent=temp(c.temperature_2m);$("condition").textContent=w[0];
+ $("weatherIcon").innerHTML=weatherIcon(w[1]);
+ $("date").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ $("feels").textContent=temp(c.apparent_temperature);$("wind").textContent=wind(c.wind_speed_10m);
+ $("humidity").textContent=display(c.relative_humidity_2m,"%");$("pressure").textContent=pressure(c.pressure_msl);
+ $("sunrise").textContent=fmt(d.sunrise?.[0]);$("sunset").textContent=fmt(d.sunset?.[0]);
+ $("hourly").innerHTML="";
+ for(let n=i;n<Math.min(i+8,h.time?.length||0);n++){
+  const el=document.createElement("div");el.className="forecast-hour"+(n===i?" current":"");
+  const small=document.createElement("small");small.textContent=n===i?"СЕЙЧАС":fmt(h.time[n]);
+  const iconEl=document.createElement("div");iconEl.className="icon";iconEl.innerHTML=weatherIcon(code(h.weather_code?.[n]??c.weather_code)[1]);
+  iconEl.querySelector("svg").style.width="22px";iconEl.querySelector("svg").style.height="22px";
+  const b=document.createElement("b");b.textContent=temp(h.temperature_2m?.[n]);
+  const em=document.createElement("em");em.textContent=display(h.precipitation_probability?.[n],"%");
+  el.append(small,iconEl,b,em);$("hourly").append(el)
+ }
+ const metrics=[
+  ["Ощущается как",temp(c.apparent_temperature),"Ощущаемая температура"],
+  ["Точка росы",temp(h.dew_point_2m?.[i]),"Температура конденсации"],
+  ["Порывы ветра",wind(c.wind_gusts_10m),"Максимальный порыв"],
+  ["Облачность",display(c.cloud_cover,"%"),"Общая облачность"],
+  ["Видимость",safeNumber(h.visibility?.[i])?(h.visibility[i]/1000).toFixed(1)+" км":"—","Горизонтальная видимость"],
+  ["УФ-индекс",safeNumber(h.uv_index?.[i])?Number(h.uv_index[i]).toFixed(1):"—","Ультрафиолетовый индекс"]
+ ];
+ $("metrics").innerHTML=metrics.map(m=>`<div class="metric"><small>${m[0]}</small><strong>${m[1]}</strong><em>${m[2]}</em></div>`).join("");
+ $("daily").innerHTML="";$("forecastDays").innerHTML="";
+ for(let n=0;n<(d.time?.length||0);n++){
+  const row=document.createElement("div");row.className="day-card";
+  const label=document.createElement("span");label.textContent=n===0?"Сегодня":day(d.time[n]);
+  const iconEl=document.createElement("em");iconEl.innerHTML=weatherIcon(code(d.weather_code[n])[1]);
+  iconEl.querySelector("svg").style.width="22px";iconEl.querySelector("svg").style.height="22px";
+  const temps=document.createElement("strong");temps.textContent=temp(d.temperature_2m_max[n])+" / "+temp(d.temperature_2m_min[n]);
+  row.append(label,iconEl,temps);$("daily").append(row);$("forecastDays").append(row.cloneNode(true))
+ }
+ renderAtmosphere();renderCharts();renderSettingsData();
+ if(S.marker&&S.map)S.marker.setLatLng([S.lat,S.lon]).bindPopup(S.city)
+}
+function setting(name,desc,value){
+ return `<div class="setting"><div class="setting-head"><span class="setting-name">${name}</span><span class="value">${value}</span></div><div class="setting-desc">${desc}</div></div>`
+}
+function selectedHourIndex(id){
+ const h=hourly();if(!h.time?.length)return 0;
+ const value=$(id)?.value;
+ if(!value)return nowIndex();
+ const found=h.time.indexOf(value);
+ return found>=0?found:nowIndex()
+}
+function renderAtmosphere(){
+ const h=hourly(),i=selectedHourIndex("atmosHour");
+ $("instability").innerHTML=[
+  ["CAPE",safeNumber(h.cape?.[i])?round(h.cape[i])+" Дж/кг":"Недоступно","Доступная энергия конвекции"],
+  ["CIN",safeNumber(h.convective_inhibition?.[i])?round(h.convective_inhibition[i])+" Дж/кг":"Недоступно","Подавление конвекции"],
+  ["Lifted Index",safeNumber(h.lifted_index?.[i])?Number(h.lifted_index[i]).toFixed(1)+"°C":"Недоступно","Индекс плавучести"]
+ ].map(m=>setting(m[0],m[2],m[1])).join("");
+ $("cloudStructure").innerHTML=[
+  ["Нижний ярус",safeNumber(h.cloud_cover_low?.[i])?round(h.cloud_cover_low[i])+"%":"Недоступно"],
+  ["Средний ярус",safeNumber(h.cloud_cover_mid?.[i])?round(h.cloud_cover_mid[i])+"%":"Недоступно"],
+  ["Верхний ярус",safeNumber(h.cloud_cover_high?.[i])?round(h.cloud_cover_high[i])+"%":"Недоступно"]
+ ].map(m=>setting(m[0],"Покрытие облачного яруса",m[1])).join("");
+ $("diagnostics").innerHTML=[
+  ["Видимость",safeNumber(h.visibility?.[i])?(h.visibility[i]/1000).toFixed(1)+" км":"Недоступно"],
+  ["УФ-индекс",safeNumber(h.uv_index?.[i])?Number(h.uv_index[i]).toFixed(1):"Недоступно"],
+  ["Осадки",safeNumber(h.precipitation?.[i])?h.precipitation[i].toFixed(1)+" мм":"Недоступно"],
+  ["Вероятность осадков",safeNumber(h.precipitation_probability?.[i])?round(h.precipitation_probability[i])+"%":"Недоступно"],
+  ["Порывы ветра",wind(h.wind_gusts_10m?.[i])]
+ ].map(m=>setting(m[0],"Значение прогноза",m[1])).join("")
+}
+function renderSettingsData(){
+ const c=current(),h=hourly(),i=nowIndex();
+ const groups={
+  tempSettings:[["Температура воздуха",temp(c.temperature_2m)],["Ощущается как",temp(c.apparent_temperature)],["Точка росы",temp(h.dew_point_2m?.[i])]],
+  humiditySettings:[["Относительная влажность",display(c.relative_humidity_2m,"%")],["Нижняя облачность",display(h.cloud_cover_low?.[i],"%")],["Облачность всего",display(c.cloud_cover,"%")]],
+  windSettings:[["Скорость ветра",wind(c.wind_speed_10m)],["Порывы ветра",wind(c.wind_gusts_10m)],["Направление",safeNumber(c.wind_direction_10m)?round(c.wind_direction_10m)+"°":"—"]],
+  pressureSettings:[["Давление на уровне моря",pressure(c.pressure_msl)],["Давление у поверхности",pressure(c.surface_pressure)]],
+  precipSettings:[["Осадки",safeNumber(c.precipitation)?c.precipitation+" мм":"—"],["Дождь",safeNumber(c.rain)?c.rain+" мм":"—"],["Снегопад",safeNumber(c.snowfall)?c.snowfall+" см":"—"]],
+  cloudSettings:[["Нижние облака",display(h.cloud_cover_low?.[i],"%")],["Средние облака",display(h.cloud_cover_mid?.[i],"%")],["Верхние облака",display(h.cloud_cover_high?.[i],"%")]]
+ };
+ for(const [id,arr] of Object.entries(groups))$(id).innerHTML=arr.map(a=>setting(a[0],"Текущее значение модели",a[1]??"—")).join("")
+}
+function chart(id,data,color){
+ const c=$(id);if(!c)return;
+ const rect=c.getBoundingClientRect();if(!rect.width)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ c.width=Math.round(rect.width*dpr);c.height=Math.round(rect.height*dpr);
+ const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+ const w=rect.width,H=rect.height,p=14;
+ const start=nowIndex();
+ const raw=(data||[]).slice(start,start+24);
+ const a=raw.map(v=>safeNumber(v)?Number(v):null);
+ x.clearRect(0,0,w,H);
+ const valid=a.filter(v=>v!==null);
+ if(!valid.length){x.fillStyle="#958a9c";x.font="10px Inter";x.fillText("Нет данных",p,H/2);return}
+ let min=Math.min(...valid),max=Math.max(...valid);if(min===max){min-=1;max+=1}
+ const X=i=>p+i*(w-2*p)/Math.max(1,a.length-1),Y=v=>p+(max-v)*(H-2*p)/(max-min);
+ x.strokeStyle="rgba(255,255,255,.07)";x.lineWidth=1;
+ for(let j=0;j<4;j++){const y=p+j*(H-2*p)/3;x.beginPath();x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}
+ const g=x.createLinearGradient(0,p,0,H);g.addColorStop(0,color+"55");g.addColorStop(1,color+"00");
+ let started=false;x.beginPath();
+ a.forEach((v,i)=>{if(v===null){started=false;return}if(!started){x.moveTo(X(i),Y(v));started=true}else x.lineTo(X(i),Y(v))});
+ x.lineTo(X(a.length-1),H-p);x.lineTo(X(0),H-p);x.closePath();x.fillStyle=g;x.fill();
+ x.beginPath();started=false;
+ a.forEach((v,i)=>{if(v===null){started=false;return}if(!started){x.moveTo(X(i),Y(v));started=true}else x.lineTo(X(i),Y(v))});
+ x.strokeStyle=color;x.lineWidth=2;x.lineJoin="round";x.stroke();
+ x.fillStyle="#d9cce0";x.font="10px Inter";x.fillText(String(round(max)),p,11);x.fillText(String(round(min)),p,H-2)
+}
+function renderCharts(){
+ if(!S.data)return;const h=hourly();
+ chart("tempChart",h.temperature_2m,"#d6a5e6");
+ chart("rainChart",h.precipitation_probability,"#8eb8e9");
+ chart("capeChart",h.cape,"#c99bdd");
+ chart("forecastChart",h[$("forecastVariable").value],"#c99bdd");
+ chart("mainChart",h[$("chartVariable").value],"#c99bdd");
+ $("forecastChartTitle").innerHTML=$("forecastVariable").selectedOptions[0].text+" <span>Почасовой</span>";
+ $("mainChartTitle").innerHTML=$("chartVariable").selectedOptions[0].text+" <span>24 часа</span>"
+}
+
+/* СРАВНЕНИЕ НЕЗАВИСИМЫХ МОДЕЛЕЙ */
+function alignedValue(data,key,time){
+ if(!data?.hourly?.time)return null;
+ const i=data.hourly.time.indexOf(time);
+ if(i<0)return null;
+ const value=data.hourly[key]?.[i];
+ return safeNumber(value)?Number(value):null
+}
+function modelResultsAt(time){
+ return MODEL_LIST.map(model=>{
+  const result=S.models[model.id];
+  if(!result?.ok)return {...model,ok:false,error:result?.error||"Нет данных",precip:null,prob:null};
+  return {
+   ...model,ok:true,
+   precip:alignedValue(result.data,"precipitation",time),
+   prob:alignedValue(result.data,"precipitation_probability",time),
+   code:alignedValue(result.data,"weather_code",time)
+  }
+ })
+}
+function median(values){
+ const a=values.filter(safeNumber).map(Number).sort((x,y)=>x-y);
+ if(!a.length)return null;
+ const mid=Math.floor(a.length/2);
+ return a.length%2?a[mid]:(a[mid-1]+a[mid])/2
+}
+function updateHourSelectors(){
+ const h=hourly();if(!h.time?.length)return;
+ ["modelHour","atmosHour","effectHour"].forEach(id=>{
+  const el=$(id);if(!el)return;
+  const previous=el.value;
+  el.innerHTML="";
+  h.time.slice(nowIndex(),nowIndex()+48).forEach(t=>{
+   const option=document.createElement("option");option.value=t;
+   option.textContent=new Date(t).toLocaleString("ru-RU",{weekday:"short",hour:"2-digit",minute:"2-digit"});
+   el.append(option)
+  });
+  if([...el.options].some(o=>o.value===previous))el.value=previous
+ });
+ if(!$("modelHour").value)$("modelHour").selectedIndex=0;
+ if(!$("atmosHour").value)$("atmosHour").selectedIndex=0;
+ if(!$("effectHour").value)$("effectHour").selectedIndex=0;
+}
+function updateModelComparison(){
+ if(!S.data)return;
+ const h=hourly(),time=$("modelHour").value||h.time?.[nowIndex()];
+ if(!time)return;
+ const rows=modelResultsAt(time);
+ const available=rows.filter(r=>r.ok&&r.precip!==null);
+ const values=available.map(r=>r.precip);
+ const med=median(values),min=values.length?Math.min(...values):null,max=values.length?Math.max(...values):null;
+ $("modelCount").textContent=available.length+" / 3 моделей";
+ $("modelCards").innerHTML=rows.map(r=>{
+  const amount=r.precip===null?"—":r.precip.toFixed(1)+" мм";
+  const probability=r.prob===null?"Вероятность не предоставлена":`Вероятность: ${round(r.prob)}%`;
+  const status=r.ok?"Данные получены":"Недоступно: "+escapeHTML(r.error||"ошибка");
+  return `<div class="model-card"><strong>${r.name}</strong><div class="model-value">${amount}</div><small>${probability}</small><div class="model-status ${r.ok?"ok":"bad"}">${status}</div></div>`
+ }).join("");
+ $("modelTable").innerHTML=rows.map(r=>`<tr><td>${r.name}</td><td>${r.precip===null?"—":r.precip.toFixed(2)}</td><td>${r.prob===null?"—":round(r.prob)+"%"}</td></tr>`).join("");
+ if(values.length){
+  const spread=max-min;
+  $("consensusText").textContent=`Медиана: ${med.toFixed(2)} мм/ч · доступно ${values.length} из 3`;
+  $("consensusRange").textContent=`${min.toFixed(1)}–${max.toFixed(1)} мм`;
+  $("consensusFill").style.width=(values.length/3*100)+"%";
+  $("consensusNote").textContent=spread<.2?"Модели близки друг к другу по количеству осадков в этот час.":`Разброс между минимальным и максимальным расчётом: ${spread.toFixed(2)} мм/ч. Чем больше разброс, тем выше неопределённость именно между этими доступными моделями.`;
+ }else{
+  $("consensusText").textContent="Нет согласованных данных";
+  $("consensusRange").textContent="—";$("consensusFill").style.width="0%";
+  $("consensusNote").textContent="Ни одна из моделей не вернула сопоставимые почасовые значения для выбранного времени."
+ }
+}
+$("modelHour").onchange=updateModelComparison;
+$("atmosHour").onchange=()=>renderAtmosphere();
+$("effectHour").onchange=()=>{updateWeatherEffect();createWeatherParticles()};
+
+async function searchCity(){
+ const q=$("search").value.trim();if(!q)return;
+ const requestId=++S.searchSequence;$("searchBtn").disabled=true;
+ try{
+  const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=ru&format=json");
+  if(requestId!==S.searchSequence)return;
+  const j=await r.json();if(requestId!==S.searchSequence)return;
+  if(!j.results?.length)throw Error("Место не найдено");
+  const p=j.results[0],name=[p.name,p.admin1,p.country].filter(Boolean).join(", ");
+  $("search").value="";await load(p.latitude,p.longitude,name)
+ }catch(e){if(requestId===S.searchSequence)notify(e.message||"Ошибка поиска")}
+ if(requestId===S.searchSequence)$("searchBtn").disabled=false
+}
+function location(){
+ if(!navigator.geolocation){notify("Геолокация недоступна");return}
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const lat=p.coords.latitude,lon=p.coords.longitude;let name="Моё местоположение";
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&language=ru&format=json`);const j=await r.json();name=j.results?.[0]?.name||name}catch{}
+  load(lat,lon,name)
+ },()=>notify("Разреши геолокацию в браузере"))
+}
+const pageTitles={overview:"Обзор",weather:"Погода",forecast:"Прогноз",radar:"Карта",satellite:"Спутник",atmosphere:"Атмосфера",visuals:"Визуализация",charts:"Графики",settings:"Настройки",favorites:"Избранное"};
+const pageIcons={overview:"grid",weather:"sun",forecast:"calendar",radar:"radar",satellite:"satellite",atmosphere:"wind",visuals:"sparkles",charts:"chart",settings:"settings",favorites:"star"};
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===id));
+ $("pageTitle").textContent=pageTitles[id]||id;$("pageIcon").innerHTML=icon(pageIcons[id]||"grid");
+ if(id==="radar")initMap();
+ if(["charts","forecast","overview","atmosphere"].includes(id)){setTimeout(renderCharts,100);if(S.map)setTimeout(()=>S.map.invalidateSize(),100)}
+}
+document.querySelectorAll(".nav-item").forEach(n=>n.onclick=()=>showPage(n.dataset.page));
+$("searchBtn").onclick=searchCity;$("search").addEventListener("keydown",e=>{if(e.key==="Enter")searchCity()});
+$("refresh").onclick=()=>load();
+$("fullscreen").onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();else await document.exitFullscreen?.()}catch{notify("Полноэкранный режим недоступен")}};
+function applyTheme(){
+ document.body.classList.toggle("light",!S.toggles.dark);
+ $("theme").innerHTML=icon(S.toggles.dark?"moon":"sun");
+ const b=document.querySelector('[data-toggle="dark"]');if(b)b.classList.toggle("on",S.toggles.dark)
+}
+$("theme").onclick=()=>{S.toggles.dark=!S.toggles.dark;applyTheme()};
+function initMap(){
+ if(S.map||!window.L)return;
+ S.map=L.map("map").setView([S.lat,S.lon],7);
+ S.layer=L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(S.map);
+ S.marker=L.marker([S.lat,S.lon]).addTo(S.map).bindPopup(S.city);
+ S.map.on("click",e=>{S.marker.setLatLng(e.latlng);load(e.latlng.lat,e.latlng.lng,e.latlng.lat.toFixed(2)+"°, "+e.latlng.lng.toFixed(2)+"°")});
+ setTimeout(()=>S.map.invalidateSize(),150)
+}
+function changeMap(type){
+ if(!S.map||!window.L)return;
+ if(S.layer)S.map.removeLayer(S.layer);
+ const url=type==="dark"?"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png":"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+ S.layer=L.tileLayer(url,{attribution:"© OpenStreetMap",maxZoom:19}).addTo(S.map);
+ $("standardMap").classList.toggle("active",type==="standard");$("darkMap").classList.toggle("active",type==="dark")
+}
+$("standardMap").onclick=()=>changeMap("standard");$("darkMap").onclick=()=>changeMap("dark");$("myLocation").onclick=location;
+$("forecastVariable").onchange=renderCharts;$("chartVariable").onchange=renderCharts;
+
+function applyToggle(key){
+ document.body.classList.toggle("no-particles",!S.toggles.particles);
+ document.body.classList.toggle("glow-off",!S.toggles.glow);
+ document.body.classList.toggle("weather-fx-off",!S.toggles.weatherFx);
+ document.body.classList.toggle("compact-ui",S.toggles.compact);
+ document.body.classList.toggle("no-motion",!S.toggles.animations);
+ if(key==="autoRefresh")updateRefresh();
+ if(key==="weatherFx")updateWeatherEffect()
+}
+document.querySelectorAll("[data-toggle]").forEach(b=>{
+ const key=b.dataset.toggle;b.classList.toggle("on",!!S.toggles[key]);
+ b.onclick=()=>{S.toggles[key]=!S.toggles[key];b.classList.toggle("on",S.toggles[key]);if(key==="dark")applyTheme();applyToggle(key);if(key==="animations")updateMotion()}
+});
+$("tempUnit").onchange=e=>{S.tempUnit=e.target.value;if(S.data)render()};
+$("windUnit").onchange=e=>{S.windUnit=e.target.value;if(S.data)render()};
+$("pressureUnit").onchange=e=>{S.pressureUnit=e.target.value;if(S.data)render()};
+
+const rangeLabels={density:"densityVal",fxSpeed:"speedVal",glowIntensity:"glowVal",particleSize:"sizeVal",windDrift:"windVal"};
+Object.entries(rangeLabels).forEach(([id,label])=>{
+ $(id).oninput=e=>{
+  $(label).textContent=e.target.value+"%";
+  if(["density","particleSize","windDrift"].includes(id))createWeatherParticles();
+  if(id==="density")resizeAmbient();if(id==="glowIntensity")updateEffectAppearance()
+ }
+});
+function updateEffectAppearance(){const brightness=Number($("glowIntensity").value)/100;$("visualPreview").style.filter=`brightness(${.65+brightness*.55})`}
+document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+ document.documentElement.style.setProperty("--accent",b.dataset.color);document.documentElement.style.setProperty("--accent2",b.dataset.color)
+});
+
+/* ИЗБРАННОЕ */
+let favorites=[];try{favorites=JSON.parse(localStorage.getItem("atmos-favorites")||"[]")}catch{favorites=[]}
+if(!Array.isArray(favorites))favorites=[];
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderFavorites(){
+ $("favoriteList").innerHTML=favorites.length?favorites.map((f,i)=>`<div class="setting-head" style="padding:12px 0;border-bottom:1px solid var(--line)"><span class="setting-name" data-fav="${i}" style="cursor:pointer">⌖ ${escapeHTML(f.name)}</span><button class="action-btn" data-remove="${i}">Удалить</button></div>`).join(""):'<div class="empty">Сохранённых мест пока нет.</div>';
+ document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const f=favorites[Number(b.dataset.fav)];load(f.lat,f.lon,f.name);showPage("overview")});
+ document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{favorites.splice(Number(b.dataset.remove),1);saveFavorites()})
+}
+function saveFavorites(){try{localStorage.setItem("atmos-favorites",JSON.stringify(favorites))}catch{notify("Не удалось сохранить избранное")}renderFavorites()}
+$("saveCurrent").onclick=()=>{if(favorites.some(f=>f.name===S.city)){notify("Уже сохранено");return}favorites.push({name:S.city,lat:S.lat,lon:S.lon});saveFavorites();notify("Место сохранено")};
+renderFavorites();
+function updateRefresh(){clearInterval(S.refreshTimer);S.refreshTimer=null;if(S.toggles.autoRefresh)S.refreshTimer=setInterval(()=>load(),Number($("refreshInterval").value))}
+$("refreshInterval").onchange=updateRefresh;
+
+/* ФОНОВЫЕ ЧАСТИЦЫ */
+const canvas=$("ambient"),ctx=canvas.getContext("2d");
+function resizeAmbient(){
+ const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const count=Math.round(85*Number($("density").value)/65);
+ S.particles=Array.from({length:count},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.7+.3,v:Math.random()*.25+.06,a:Math.random()*.25+.05}))
+}
+function animateAmbient(){
+ if(!S.toggles.animations||S.reducedMotion){ctx.clearRect(0,0,innerWidth,innerHeight);return}
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ if(S.toggles.particles){const speed=Number($("fxSpeed").value)/50;for(const p of S.particles){p.y-=p.v*speed;if(p.y<0){p.y=innerHeight;p.x=Math.random()*innerWidth}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(222,185,239,${p.a})`;ctx.fill()}}
+ S.animationFrame=requestAnimationFrame(animateAmbient)
+}
+function startAmbient(){if(S.animationFrame)cancelAnimationFrame(S.animationFrame);if(S.toggles.animations&&!S.reducedMotion)S.animationFrame=requestAnimationFrame(animateAmbient);else ctx.clearRect(0,0,innerWidth,innerHeight)}
+
+/* ПОГОДНЫЕ ЭФФЕКТЫ, ПРИВЯЗАННЫЕ К ПРОГНОЗУ */
+const wx=$("weatherCanvas"),wxctx=wx.getContext("2d");
+let weatherParticles=[],lightning=0,lastLightning=0,flash=0,activeWeatherMode="none";
+const effectNames={none:"Без эффекта",rain:"Дождь",heavyRain:"Сильный дождь",snow:"Снег",blizzard:"Метель",thunder:"Гроза",hail:"Град",fog:"Туман",drizzle:"Морось"};
+function effectIndex(){return selectedHourIndex("effectHour")}
+function getWeatherMode(){const selected=$("weatherMode").value;return selected==="auto"?autoWeatherMode():selected}
+function resizeWeather(){
+ const dpr=Math.min(devicePixelRatio||1,1.5);wx.width=Math.round(innerWidth*dpr);wx.height=Math.round(innerHeight*dpr);wxctx.setTransform(dpr,0,0,dpr,0,0);createWeatherParticles()
+}
+function autoWeatherMode(){
+ const h=hourly(),i=effectIndex();
+ const w=Number(h.weather_code?.[i]);
+ const t=Number(h.temperature_2m?.[i]);
+ const p=Number(h.precipitation?.[i]||0);
+ const probability=Number(h.precipitation_probability?.[i]||0);
+ const snow=Number(h.snowfall?.[i]||0);
+ const windSpeed=Number(h.wind_speed_10m?.[i]||0);
+ if([95,96,99].includes(w))return"thunder";
+ if([45,48].includes(w))return"fog";
+ if(snow>.05||([71,73,75,77,85,86].includes(w)&&t<=2))return windSpeed>=35?"blizzard":"snow";
+ if([51,53,55].includes(w)||p>0&&p<.15)return"drizzle";
+ if([61,63,65,80,81,82].includes(w)||p>=.1||probability>=45){
+  if(p>=3||[65,82].includes(w))return"heavyRain";
+  return"rain"
+ }
+ return"none"
+}
+function createWeatherParticles(){
+ if(!wx)return;
+ const density=Number($("density").value),mode=getWeatherMode();
+ const multiplier={none:0,rain:1.25,heavyRain:2.1,snow:1.1,blizzard:2.2,thunder:1.5,hail:1.1,fog:.25,drizzle:.8}[mode]??1;
+ const count=Math.min(520,Math.round(density*multiplier));
+ const sizeFactor=.35+Number($("particleSize").value)/50;
+ weatherParticles=Array.from({length:count},()=>({
+  x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+  z:Math.random(),size:(.7+Math.random()*1.8)*sizeFactor,
+  speed:.65+Math.random()*1.6,drift:(Math.random()-.5)*.8,
+  opacity:.35+Math.random()*.65,phase:Math.random()*Math.PI*2
+ }))
+}
+function updateWeatherEffect(){
+ if(!$("weatherMode"))return;
+ activeWeatherMode=getWeatherMode();
+ $("visualPreview").dataset.mode=activeWeatherMode;
+ $("effectStatus").textContent="Эффект: "+(effectNames[activeWeatherMode]||"Без эффекта")+" · "+($("weatherMode").value==="auto"?"по прогнозу":"ручной режим");
+ createWeatherParticles()
+}
+$("weatherMode").onchange=updateWeatherEffect;
+function drawFog(time){
+ for(let i=0;i<6;i++){
+  const y=innerHeight*(.22+i*.13),x=((time*.008*(i%2?1:-1)+i*innerWidth*.28)%(innerWidth+600))-300;
+  const grad=wxctx.createRadialGradient(x,y,10,x,y,innerWidth*.38);
+  grad.addColorStop(0,`rgba(205,211,225,${.055+i*.008})`);grad.addColorStop(1,"rgba(205,211,225,0)");
+  wxctx.fillStyle=grad;wxctx.fillRect(0,0,innerWidth,innerHeight)
+ }
+}
+function drawLightning(time){
+ if(time-lastLightning>5000+Math.random()*9000){lastLightning=time;lightning=1}
+ if(lightning<=0)return;
+ flash=lightning*.13;wxctx.fillStyle=`rgba(210,220,255,${flash})`;wxctx.fillRect(0,0,innerWidth,innerHeight);
+ if(Math.random()>.5){
+  let x=Math.random()*innerWidth,y=0;wxctx.beginPath();wxctx.moveTo(x,y);
+  while(y<innerHeight*.65){x+=(Math.random()-.5)*65;y+=20+Math.random()*35;wxctx.lineTo(x,y)}
+  wxctx.strokeStyle=`rgba(230,235,255,${lightning*.8})`;wxctx.lineWidth=2;wxctx.shadowBlur=22;wxctx.shadowColor="#b8cfff";wxctx.stroke();wxctx.shadowBlur=0
+ }
+ lightning-=.12
+}
+function drawWeatherParticles(mode,speed,drift,opacity,time){
+ for(const p of weatherParticles){
+  const gust=mode==="blizzard"?2.8:1;
+  let fall=speed*p.speed;
+  if(mode==="snow")fall*=.8;if(mode==="blizzard")fall*=1.35;if(mode==="hail")fall*=3.3;if(mode==="fog")fall*=.1;if(mode==="drizzle")fall*=1.4;if(mode==="heavyRain")fall*=1.4;
+  p.y+=fall;p.x+=p.drift*drift*gust+(mode==="blizzard"?1.5*drift:0);
+  if(p.y>innerHeight+30){p.y=-20;p.x=Math.random()*innerWidth}
+  if(p.x>innerWidth+25)p.x=-20;if(p.x< -25)p.x=innerWidth+20;
+  wxctx.beginPath();
+  if(["rain","heavyRain","drizzle","thunder"].includes(mode)){
+   const length=mode==="heavyRain"?25:mode==="drizzle"?5:15;
+   wxctx.moveTo(p.x,p.y);wxctx.lineTo(p.x-3-drift*9,p.y+length*p.size*.7);
+   wxctx.strokeStyle=`rgba(165,200,239,${opacity*(mode==="drizzle"?.3:.62)*p.opacity})`;
+   wxctx.lineWidth=mode==="drizzle"?.7:mode==="heavyRain"?1.45:1.05;wxctx.stroke()
+  }else if(mode==="snow"||mode==="blizzard"){
+   const radius=p.size*(mode==="blizzard"?1.25:1.65);
+   wxctx.arc(p.x+Math.sin(time*.001+p.phase)*.7,p.y,radius,0,Math.PI*2);
+   wxctx.fillStyle=`rgba(245,248,255,${opacity*.82*p.opacity})`;
+   wxctx.shadowBlur=mode==="blizzard"?8:5;wxctx.shadowColor="#fff";wxctx.fill();wxctx.shadowBlur=0
+  }else if(mode==="hail"){
+   wxctx.arc(p.x,p.y,p.size*1.35,0,Math.PI*2);
+   wxctx.fillStyle=`rgba(220,235,255,${opacity*.9*p.opacity})`;wxctx.fill();
+   wxctx.strokeStyle="#ffffffaa";wxctx.lineWidth=.8;wxctx.stroke()
+  }
+ }
+}
+function animateWeather(time=0){
+ if(!S.toggles.animations||S.reducedMotion){wxctx.clearRect(0,0,innerWidth,innerHeight);return}
+ const delta=Math.min(40,time-(S.lastFrame||time));S.lastFrame=time;
+ wxctx.clearRect(0,0,innerWidth,innerHeight);
+ if(S.toggles.weatherFx){
+  const mode=getWeatherMode();
+  const speed=(Number($("fxSpeed").value)/50)*Math.max(.15,delta/16.67);
+  const drift=Number($("windDrift").value)/50;
+  const opacity=.25+Number($("glowIntensity").value)/140;
+  if(mode==="thunder")drawLightning(time);
+  if(mode==="fog")drawFog(time);
+  if(mode!=="none"&&mode!=="fog")drawWeatherParticles(mode,speed,drift,opacity,time)
+ }
+ S.weatherFrame=requestAnimationFrame(animateWeather)
+}
+function startWeather(){
+ if(S.weatherFrame)cancelAnimationFrame(S.weatherFrame);
+ S.lastFrame=0;
+ if(S.toggles.animations&&!S.reducedMotion)S.weatherFrame=requestAnimationFrame(animateWeather);
+ else wxctx.clearRect(0,0,innerWidth,innerHeight)
+}
+function updateMotion(){
+ if(S.toggles.animations&&!S.reducedMotion){startAmbient();startWeather()}
+ else{
+  if(S.animationFrame)cancelAnimationFrame(S.animationFrame);
+  if(S.weatherFrame)cancelAnimationFrame(S.weatherFrame);
+  S.animationFrame=null;S.weatherFrame=null;
+  ctx.clearRect(0,0,innerWidth,innerHeight);wxctx.clearRect(0,0,innerWidth,innerHeight)
+ }
+}
+resizeAmbient();resizeWeather();updateWeatherEffect();startAmbient();startWeather();
+window.addEventListener("resize",()=>{
+ resizeAmbient();resizeWeather();setTimeout(renderCharts,100);if(S.map)S.map.invalidateSize()
+});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  if(S.animationFrame)cancelAnimationFrame(S.animationFrame);
+  if(S.weatherFrame)cancelAnimationFrame(S.weatherFrame);
+  S.animationFrame=null;S.weatherFrame=null
+ }else updateMotion()
+});
+applyTheme();load();updateRefresh();
 })();
 </script>
-</body></html>
+</body>
+</html>
